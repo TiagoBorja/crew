@@ -1,7 +1,7 @@
 # crew
 
 crew is a personal, project-agnostic multi-agent framework for AI coding
-tools. It ships 42 role-based agents, 40 skills and 16 entry prompts, written
+tools. It ships 44 role-based agents, 47 skills and 17 entry prompts, written
 once as neutral markdown and rendered by `install.sh` into the native formats
 of Claude Code, Codex CLI and GitHub Copilot (Copilot CLI and the Copilot
 app). Any other tool that reads `AGENTS.md` can use the
@@ -113,9 +113,12 @@ model.
 ## The `crew` CLI
 
 ```
-crew run <agent> "<task>" [--tier fast|standard|deep] [--engine codex|claude|copilot] [--cwd DIR] [--dry-run]
+crew run <agent> "<task>" [--tier fast|standard|deep] [--engine codex|claude|copilot] [--model MODEL] [--cwd DIR] [--dry-run]
+crew explain <agent> [--cwd DIR]   tier, effective engine/model, capabilities, skills, overrides
+crew learn list|search|add|stats   query or record approved project/personal learnings (secret-checked, 200 cap)
+crew update [--global|--project [DIR]] [--target T] [--dry-run] [--check]
 crew list      agents with tier, gate and description
-crew doctor    installed files vs manifest, tools on PATH, versions
+crew doctor    installed files vs manifest, project freshness, tools on PATH, versions
 crew version
 crew help
 ```
@@ -160,6 +163,7 @@ Tiers (fast, standard, deep) map to models, see Configuration. Gates return a
 
 | Agent | Purpose |
 |---|---|
+| captain | Default front-door entry point: classifies intent, applies project context/learnings, routes to specialists or `orchestrator`. |
 | orchestrator | Entry point for multi-step work: plans the route, sends handoffs, enforces gates, assembles the result. |
 | architect | System design, trade-offs, interface and technology decisions, ADRs. |
 | planner | Turns an objective into ordered tasks with owners, file scopes and acceptance checks. |
@@ -217,6 +221,7 @@ Tiers (fast, standard, deep) map to models, see Configuration. Gates return a
 | clarity-panel | Multi-model WHITE/GREY/BLACK requirement clarity check with independent readers and code evidence. |
 | clarity-reader | Independent panel reader that interprets a repo-safe requirement snapshot without seeing code. |
 | clarity-code-evidence | Traces GREY and BLACK clarity items through code to gather `path:line` evidence and suggested answers. |
+| design-ops | Product design and UX partner: interaction patterns, user flows, visual mockups, diagrams, UX copy and local prototypes. |
 
 ## Skills and prompts
 
@@ -224,13 +229,14 @@ Skills: `adr`, `advisor-checkpoint`, `agent-retro`, `agentic-engineering`,
 `api-design`, `code-review-checklist`, `codebase-architecture`,
 `continuous-agent-loop`, `database-migrations`, `debugging`, `deep-research`,
 `definition-of-ready-done`, `docker`, `docs-style`, `e2e-gap-discovery`,
-`e2e-testing`, `flow-diagram`, `git-workflow`, `grill-me`, `intent-review`,
-`intent-spec`, `lang-java`, `lang-python`, `lang-typescript`,
-`multi-model-review`, `pipeline-artifacts`, `planning-blueprint`,
-`pr-code-review`, `requirement-clarity`, `runbook-generator`,
-`scaffold-generator`, `search-first`, `security-checklist`, `session-handoff`,
-`skill-intake`, `skip-the-essay`, `ste`, `tdd-workflow`, `test-audit`,
-`verification-loop`.
+`e2e-testing`, `flow-builder`, `flow-diagram`, `git-workflow`, `grill-me`,
+`intent-review`, `intent-spec`, `lang-java`, `lang-python`, `lang-typescript`,
+`model-selection`, `multi-model-review`, `pattern-exploration`, `pipeline-artifacts`,
+`planning-blueprint`, `pr-code-review`, `requirement-clarity`,
+`runbook-generator`, `scaffold-generator`, `search-first`,
+`security-checklist`, `session-handoff`, `skill-intake`, `skip-the-essay`,
+`ste`, `tdd-workflow`, `test-audit`, `ui-canvas-design`, `ui-debugging`,
+`ui-prototype`, `ux-writing`, `verification-loop`.
 
 Prompts:
 
@@ -240,6 +246,7 @@ Prompts:
 | arch-review | YAGNI-scoped architectural debt audit and deep-module review. |
 | bugfix | Reproduce with a failing test, find the root cause, fix minimally, verify, review. |
 | clarity | Run the multi-model WHITE/GREY/BLACK requirement clarity panel. |
+| design | Run product design and UX workflows (patterns, flows, mockups, diagrams, copy, prototypes). |
 | diagnose | Six-phase read-only root-cause bug diagnosis without editing source files. |
 | feature | Full delivery pipeline for a new feature, from intake to report. |
 | grill-me | Stateless design-tree interview one decision at a time before planning. |
@@ -260,8 +267,10 @@ overwritten. Keys: `CLAUDE_MODEL_FAST|STANDARD|DEEP` (defaults haiku, sonnet,
 opus), `CODEX_MODEL_FAST|STANDARD|DEEP` (empty: Codex default),
 `CODEX_EFFORT_FAST|STANDARD|DEEP` (low, medium, high),
 `COPILOT_MODEL_FAST|STANDARD|DEEP` (empty: session model), `DEFAULT_TARGET`
-(`all`) and `RUN_ENGINE` (`codex`). Edit it to override the tier mapping, then
-run `install.sh --update` to re-render.
+(`all`), `RUN_ENGINE` (`codex`) and optional per-tier engine overrides
+`RUN_ENGINE_FAST|STANDARD|DEEP` for cross-harness routing. Edit it to override
+the tier or engine mapping, then run `crew update` (or `install.sh --update`) to
+re-render.
 
 `.crew/context.md` holds a project's verified commands, conventions and no-go
 areas; agents read it first. Create it with the `onboard` prompt or the

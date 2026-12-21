@@ -1,6 +1,6 @@
 # crew
 
-crew is a roster of 42 role-based engineering agents, 40 skills and 16 entry prompts that work the same way in Claude Code, Codex and GitHub Copilot. The agents split work into stages (clarity/intent, analyse, plan, implement, review gates, docs, report) and hand tasks to each other with a fixed handoff block. The guardrails in `guardrails/` (installed as `~/.crew/guardrails.md`) apply to every agent and override everything else in this file.
+crew is a roster of 44 role-based engineering agents, 47 skills and 17 entry prompts that work the same way in Claude Code, Codex and GitHub Copilot. The agents split work into stages (clarity/intent, analyse, plan, implement, review gates, docs, report) and hand tasks to each other with a fixed handoff block. The guardrails in `guardrails/` (installed as `~/.crew/guardrails.md`) apply to every agent and override everything else in this file.
 
 ## Rules
 
@@ -10,14 +10,14 @@ crew is a roster of 42 role-based engineering agents, 40 skills and 16 entry pro
 - Never invent paths, APIs, flags, command output, test results or versions. Say what was not checked and separate "verified" from "assumed".
 - Make the smallest change that solves the task. No drive-by reformatting, renames or refactors; keep the existing style.
 - Run the relevant build, test and lint commands before reporting PASS, and quote the real outcome. If verification is impossible, say so or report BLOCKED.
-- Read `.crew/context.md` first when it exists; it holds the verified project commands and no-go areas.
+- Read `.crew/context.md` first when it exists; it holds the verified project commands and no-go areas. Run `crew update --check` to detect outdated global or project installs and ask before updating (`crew update`).
 - Start the final message with exactly one line: `STATUS: PASS`, `STATUS: FAIL` or `STATUS: BLOCKED`.
 - Gate agents also end with `VERDICT: PASS` or `VERDICT: FAIL` plus at least one reason line. Any `[critical]` or `[major]` finding means FAIL. A gate never gives a PASS verdict with a FAIL or BLOCKED status.
 - Every delegation uses the HANDOFF block with all five keys: `to`, `objective`, `inputs`, `constraints`, `expected_output`. An optional `tier:` key runs the receiver on another tier.
 - Route by cost: the coordinator keeps judgement on its own model and sends each stage to the cheapest tier that can do it well, escalating one tier on a weak result. Gate agents are never run below their default tier. In Codex, use `crew run <agent> - --tier <tier>` for any stage that should run on a cheaper model.
 - The receiving agent treats the handoff as its full task statement and touches only the files it owns.
 - A failed gate loops back to implementation at most 3 times, then the run is BLOCKED.
-- Learnings are proposed in the report under `### Proposed learnings` and written only after the user approves each one.
+- Learnings are proposed in the report under `### Proposed learnings` and written only after the user approves each one (`crew learn add`).
 
 ## Roster
 
@@ -25,6 +25,7 @@ Tier is fast, standard or deep. Gate agents return a `VERDICT`. Agents marked `n
 
 | agent | tier | gate | use when |
 |---|---|---|---|
+| captain | deep | no | Default front-door entry point: classifies intent, applies context/learnings, routes to specialists or `orchestrator`. |
 | orchestrator | deep | no | A task needs several stages or agents and someone must route, hand off, enforce gates and assemble the result. |
 | architect | deep | no | A design decision, boundary change, technology choice or ADR is needed before planning. |
 | planner | deep | no | Agreed work must become ordered tasks with owners, file scopes and acceptance checks. |
@@ -67,6 +68,7 @@ Tier is fast, standard or deep. Gate agents return a `VERDICT`. Agents marked `n
 | clarity-panel | deep | no | A ticket or spec needs a multi-model WHITE/GREY/BLACK clarity check before planning. |
 | clarity-reader | standard | no | Dispatched by `clarity-panel` to interpret a repo-safe snapshot independently (no code). |
 | clarity-code-evidence | standard | no | Dispatched by `clarity-panel` to trace GREY/BLACK items in code for `path:line` evidence. |
+| design-ops | standard | no | Product design and UX: interaction patterns, user flows, mockups, diagrams, UX copy and local prototypes. |
 
 ## Skills
 
@@ -88,6 +90,7 @@ Tier is fast, standard or deep. Gate agents return a `VERDICT`. Agents marked `n
 | docs-style | Google developer documentation style plus ASD-STE100 rules for technical docs. |
 | e2e-gap-discovery | Six-phase audit comparing an E2E suite against live user flows to close coverage gaps. |
 | e2e-testing | Stable selectors, test data, waiting strategy and flake control. |
+| flow-builder | Turn user stories and existing mockups into user journeys with AC coverage and gap reports. |
 | flow-diagram | Fixed visual system for flowcharts and process maps in HTML/SVG or Mermaid. |
 | git-workflow | Branches, small commits, safe rebasing; no pushes or rewrites without approval. |
 | grill-me | Stateless design-tree interview one decision at a time with recommendations before planning. |
@@ -96,7 +99,9 @@ Tier is fast, standard or deep. Gate agents return a `VERDICT`. Agents marked `n
 | lang-java | Build, test, idioms and pitfalls for Java projects. |
 | lang-python | Packaging, environments, typing and testing for Python projects. |
 | lang-typescript | Strict typing, exhaustive unions, branded IDs, tooling and testing for TypeScript. |
+| model-selection | Model-agnostic tier rubric (`fast`, `standard`, `deep`), escalation and config mapping. |
 | multi-model-review | Parallel multi-model sub-reviewers, aggregation tags and single-model validation. |
+| pattern-exploration | Conversation-first exploration of 2-3 distinct interaction patterns and trade-offs. |
 | pipeline-artifacts | Local gitignored session artifacts, stage log (`agent-log.jsonl`) and learning protocol. |
 | planning-blueprint | Ordered task template with context briefs, invariants, scopes and acceptance checks. |
 | pr-code-review | Mission-based parallel PR review using existing crew specialists on author lines only. |
@@ -111,9 +116,13 @@ Tier is fast, standard or deep. Gate agents return a `VERDICT`. Agents marked `n
 | ste | House rules for Simplified Technical English: short, plain, one-meaning text. |
 | tdd-workflow | Red-green-refactor loop, seam confirmation, test anti-patterns and what counts as proof. |
 | test-audit | Report-only 5-category audit to spot tautological, mock-heavy or duplicate tests. |
+| ui-canvas-design | Design screens/mockups (Exploration or Direct mode) with 11 visual craft principles. |
+| ui-debugging | Live Playwright UI debugging: UI-first, a11y snapshots, read-only discipline, disposable data. |
+| ui-prototype | Clickable disposable prototypes inside the real frontend app via isolated local worktrees. |
+| ux-writing | Style guide for user-visible UI copy: case, punctuation, errors, empty states, confirmations. |
 | verification-loop | Ordered build, test, lint and run sequence to finish before reporting PASS. |
 
-Entry prompts: `advisor`, `arch-review`, `bugfix`, `clarity`, `diagnose`, `feature`, `grill-me`, `handoff`, `onboard`, `refactor`, `retro`, `review`, `review-learnings`, `skill-intake`, `tdd`, `test-audit`. Claude Code exposes them as `/crew:<name>`; Codex installs them as prompts; Copilot installs them as skills named `crew-<name>`.
+Entry prompts: `advisor`, `arch-review`, `bugfix`, `clarity`, `design`, `diagnose`, `feature`, `grill-me`, `handoff`, `onboard`, `refactor`, `retro`, `review`, `review-learnings`, `skill-intake`, `tdd`, `test-audit`. Claude Code exposes them as `/crew:<name>`; Codex installs them as prompts; Copilot installs them as skills named `crew-<name>`.
 
 ## Paths
 
@@ -131,4 +140,4 @@ After install (global scope; project scope uses the same layout under the projec
 
 Inline mode (Codex or any single session): read `.crew/agents/<name>.md` (or `~/.crew/agents/<name>.md`), announce `ROLE: <name>`, perform that role to completion with its `STATUS` line, then switch to the next role. Work is sequential. In Claude Code the `orchestrator`, or the main session, delegates natively to the subagent in `.claude/agents/` with the HANDOFF block, and independent work may run in parallel. In GitHub Copilot, crew agents are custom agents: select one with `/agent` or delegate to it by name.
 
-Isolated mode: `crew run <agent> "<task>" [--engine codex|claude|copilot] [--cwd DIR] [--dry-run]` starts a fresh non-interactive session for one agent and returns its output. Use it for gate agents so the review is independent of the author's context. Exit codes: 0 pass, 1 fail, 2 usage, 3 blocked, 4 no STATUS line, 127 engine missing. Use `crew list` to see agents and `crew doctor` to check the install.
+Isolated mode: `crew run <agent> "<task>" [--engine codex|claude|copilot] [--cwd DIR] [--dry-run]` starts a fresh non-interactive session for one agent and returns its output. Use it for gate agents so the review is independent of the author's context. Exit codes: 0 pass, 1 fail, 2 usage, 3 blocked, 4 no STATUS line, 127 engine missing. Use `crew list`, `crew explain <agent>`, `crew learn`, `crew update [--check]` and `crew doctor`.

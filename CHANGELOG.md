@@ -6,13 +6,22 @@ The format follows Keep a Changelog; versions follow semantic versioning.
 ## [0.2.0] - 2026-12-21
 
 ### Added
+- Front-door router and model-agnostic orchestrator agent `captain`: checks crew freshness (`crew update --check`), loads `.crew/context.md` and learnings (`crew learn list`), classifies intent via the full intent matrix, runs Stage 0 `clarity-panel` on direct ticket intake, routes with cost-aware tiering (`fast`/`standard`/`deep` via `model-selection`), delegates multi-file/gate-based delivery to `orchestrator`, and closes the learnings loop after committed runs.
+- Cross-harness per-tier routing in `bin/crew` and `~/.crew/config`: optional `RUN_ENGINE_FAST|STANDARD|DEEP` keys let one session mix `claude`, `codex` and `copilot` by tier automatically, plus `--model` and optional `engine:` / `model:` keys in HANDOFF blocks.
+- CLI commands in `bin/crew`:
+  - `crew explain <agent> [--cwd DIR]`: inspects tier, effective engine/model route, per-engine models from `~/.crew/config`, capabilities, skills and project overrides.
+  - `crew learn list|search|add|stats`: manages `.crew/learnings.md` and `~/.crew/learnings.md` with tag filtering, deduplication, secret/denylist checks and the 200-entry cap.
+  - `crew update [--global|--project [DIR]] [--target T] [--dry-run] [--check]`: read-only freshness/drift check for both global and project installs, and safe `--update` wrapper around `install.sh`.
+- Product design and UX agent `design-ops` (with entry prompt `design`) plus 6 Design/UI/UX skills: `pattern-exploration`, `flow-builder`, `ui-canvas-design` (Exploration/Direct modes, 11 visual craft principles and 1:1 polish review), `ux-writing`, `ui-prototype` (local isolated `git worktree` prototypes) and `ui-debugging` (live Playwright UI debugging).
+- `model-selection` skill: vendor- and model-agnostic tier rubric (`fast`/`standard`/`deep`), gate floor and escalation rules.
 - Requirement clarity panel agents: `clarity-panel`, `clarity-reader`, and `clarity-code-evidence` (multi-model WHITE / GREY / BLACK ratings with code-evidence verification).
-- 22 new skills:
+- Verification guardrail (`guardrails/60-verification.md`): honest test execution state labels (`EXECUTED-PASS`, `EXECUTED-FAIL`, `WRITTEN`, `NOT-RUN`, `NOT-EXECUTABLE`) and build provenance checks.
+- 22 new engineering and workflow skills:
   - Output and workflow: `skip-the-essay` (fast-scan action-first replies, adapted from MIT `ayghri/i-have-adhd`), `grill-me` (stateless design-tree pre-plan interview, adapted from MIT `mattpocock/skills`), `skill-intake` (5-phase capability intake and overlap audit), `session-handoff` (20-30 line pointer-only checkpoints and phase-boundary guide), `agent-retro` (7-category AI-environment retrospective).
   - Requirements and intent: `requirement-clarity`, `intent-spec` (repo-safe IntentSpec v1.2 `00-intent.md`), `intent-review` (5-check intent conformance review), `definition-of-ready-done`, `pipeline-artifacts`.
   - Review, architecture and testing: `multi-model-review`, `pr-code-review` (mission-based parallel PR review using existing crew specialists), `advisor-checkpoint` (read-only deep-tier second opinion), `codebase-architecture` (YAGNI hot-spot and Ousterhout deep-module audit), `test-audit` (report-only 5-category test value audit), `e2e-gap-discovery`.
   - Orchestration, docs and generators: `continuous-agent-loop` (including RFC/DAG loops), `agentic-engineering`, `docs-style` (Google developer documentation style + ASD-STE100), `flow-diagram`, `runbook-generator`, `scaffold-generator`.
-- 10 new entry prompts: `grill-me`, `clarity`, `diagnose`, `test-audit`, `advisor`, `arch-review`, `retro`, `handoff`, `skill-intake`, `review-learnings`.
+- 11 new entry prompts: `advisor`, `arch-review`, `clarity`, `design`, `diagnose`, `grill-me`, `handoff`, `retro`, `review-learnings`, `skill-intake`, `test-audit`.
 - `ste` skill: house rules for Simplified Technical English; the docs, code-reviewer and session-reporter agents use it.
 - Cost routing: the orchestrator sends each stage to the cheapest tier that fits, escalates one tier on a weak result and never lowers a gate.
 - `crew run --tier fast|standard|deep` and an optional `tier:` key in the HANDOFF block.

@@ -18,3 +18,7 @@ COPILOT_MODEL_DEEP=
 DEFAULT_TARGET=all
 # Engine used by "crew run": codex | claude | copilot
 RUN_ENGINE=codex
+# Optional per-tier engine overrides for cross-harness routing (empty falls back to RUN_ENGINE).
+RUN_ENGINE_FAST=
+RUN_ENGINE_STANDARD=
+RUN_ENGINE_DEEP=

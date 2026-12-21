@@ -229,7 +229,7 @@ cfg_opt() { # key : validated value, may be empty
 warn_unknown_keys() {
     [ -f "$CFG" ] || return 0
     awk '
-        BEGIN { n = split("CLAUDE_MODEL_FAST CLAUDE_MODEL_STANDARD CLAUDE_MODEL_DEEP CODEX_MODEL_FAST CODEX_MODEL_STANDARD CODEX_MODEL_DEEP CODEX_EFFORT_FAST CODEX_EFFORT_STANDARD CODEX_EFFORT_DEEP COPILOT_MODEL_FAST COPILOT_MODEL_STANDARD COPILOT_MODEL_DEEP DEFAULT_TARGET RUN_ENGINE", a, " ")
+        BEGIN { n = split("CLAUDE_MODEL_FAST CLAUDE_MODEL_STANDARD CLAUDE_MODEL_DEEP CODEX_MODEL_FAST CODEX_MODEL_STANDARD CODEX_MODEL_DEEP CODEX_EFFORT_FAST CODEX_EFFORT_STANDARD CODEX_EFFORT_DEEP COPILOT_MODEL_FAST COPILOT_MODEL_STANDARD COPILOT_MODEL_DEEP DEFAULT_TARGET RUN_ENGINE RUN_ENGINE_FAST RUN_ENGINE_STANDARD RUN_ENGINE_DEEP", a, " ")
                 for (i = 1; i <= n; i++) known[a[i]] = 1 }
         /^[ \t]*#/ || /^[ \t]*$/ { next }
         { i = index($0, "="); key = (i ? substr($0, 1, i - 1) : $0); gsub(/[ \t]/, "", key)
@@ -258,6 +258,10 @@ COPILOT_MODEL_DEEP=
 DEFAULT_TARGET=all
 # Engine used by "crew run": codex | claude | copilot
 RUN_ENGINE=codex
+# Optional per-tier engine overrides for cross-harness routing (empty falls back to RUN_ENGINE).
+RUN_ENGINE_FAST=
+RUN_ENGINE_STANDARD=
+RUN_ENGINE_DEEP=
 EOF
 }
 

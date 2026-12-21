@@ -222,6 +222,81 @@ check "doctor names the drifted file" has "$W/out" "drift.*alpha-worker.md"
 rm "$HOME/.claude/agents/beta-gate.md"
 run doctor
 check "doctor detects missing files" has "$W/out" "missing: .*beta-gate.md"
+
+# ---- explain, learn, update, cross-harness routing --------------------------
+
+# reinstall cleanly in a fresh HOME to test explain, learn, update and per-tier engine routing
+HOME=$W/home2
+CREW_HOME=$HOME/.crew
+export HOME CREW_HOME
+mkdir -p "$HOME"
+CREW_SRC=$W/src sh "$repo/install.sh" --global --target all >/dev/null 2>&1
+
+run explain beta-gate
+check "explain: exit 0" test "$rc" = 0
+check "explain: shows tier, effective route, gate and models" sh -c "grep -q '^tier: standard$' '$W/out' && grep -q '^effective: codex /' '$W/out' && grep -q '^gate: true (can be raised, never lowered)$' '$W/out' && grep -q 'claude:  sonnet' '$W/out'"
+run explain alpha-worker --cwd "$W/proj"
+check "explain: detects project override" has "$W/out" 'project override'
+run explain no-such-agent
+check "explain: unknown agent exits 2" test "$rc" = 2
+
+# per-tier cross-harness routing via RUN_ENGINE_FAST|STANDARD|DEEP + --model + HANDOFF engine:/model:
+cat >> "$CREW_HOME/config" <<'EOF'
+RUN_ENGINE_FAST=claude
+RUN_ENGINE_STANDARD=copilot
+RUN_ENGINE_DEEP=codex
+EOF
+run run alpha-worker "quick rename" --dry-run
+check "per-tier engine: fast routes to claude" has "$W/out" '^engine: claude$'
+run run beta-gate "review diff" --dry-run
+check "per-tier engine: standard routes to copilot" has "$W/out" '^engine: copilot$'
+run run beta-gate "deep review" --tier deep --dry-run
+check "per-tier engine: --tier deep switches engine to codex" has "$W/out" '^engine: codex$'
+run explain beta-gate
+check "explain reflects per-tier effective engine" has "$W/out" '^effective: copilot /'
+run run alpha-worker "override model" --model custom-fast --dry-run
+check "--model overrides configured tier model" has "$W/out" '^model: custom-fast$'
+printf 'HANDOFF\nto: alpha-worker\nobjective: x\ninputs:\n  - none\nconstraints:\n  - none\nexpected_output:\n  - none\nengine: copilot\nmodel: handoff-m\n' > "$W/ho_eng"
+sh "$crew" run alpha-worker - --dry-run < "$W/ho_eng" > "$W/out" 2> "$W/err"
+check "HANDOFF engine: and model: lines are honoured" sh -c "grep -q '^engine: copilot$' '$W/out' && grep -q '^model: handoff-m$' '$W/out'"
+sh "$crew" run alpha-worker - --model cli-m --dry-run < "$W/ho_eng" > "$W/out" 2> "$W/err"
+check "--model CLI flag wins over HANDOFF model:" has "$W/out" '^model: cli-m$'
+
+LP=$W/learnproj
+mkdir -p "$LP/.crew"
+run learn add "Always run targeted tests during red-green loops" --tag testing --scope project --cwd "$LP"
+check "learn add (project): exit 0" test "$rc" = 0
+check "learn add (project): writes formatted entry" sh -c "grep -q '\[testing\] Always run targeted tests' '$LP/.crew/learnings.md'"
+run learn add "Always run targeted tests during red-green loops" --tag testing --scope project --cwd "$LP"
+check "learn add: duplicate is skipped idempotently" sh -c "test '$rc' = 0 && grep -q 'already recorded' '$W/out'"
+run learn add "Keep replies concise and scannable" --tag workflow --scope personal --cwd "$LP"
+check "learn add (personal): exit 0" test "$rc" = 0
+run learn list --tag testing --cwd "$LP"
+check "learn list --tag filters entries" sh -c "test '$rc' = 0 && grep -q '\[project\].*targeted tests' '$W/out' && ! grep -q 'concise' '$W/out'"
+run learn search "scannable" --cwd "$LP"
+check "learn search finds matching entry" sh -c "test '$rc' = 0 && grep -q '\[personal\].*scannable' '$W/out'"
+run learn stats --cwd "$LP"
+check "learn stats reports counts" sh -c "test '$rc' = 0 && grep -q 'project:  1 / 200' '$W/out' && grep -q 'personal: 1 / 200' '$W/out'"
+g1=ghp_; g2=0123456789abcdefghijABCDEFGHIJ0123456789
+run learn add "token ${g1}${g2}" --tag security --scope personal --cwd "$LP"
+check "learn add refuses secret pattern" test "$rc" = 1
+
+# update --check and update --project
+UP=$W/uproj
+mkdir -p "$UP"
+echo "0.1.0" > "$W/src/VERSION"
+CREW_SRC=$W/src sh "$repo/install.sh" --global --target claude >/dev/null 2>&1
+CREW_SRC=$W/src sh "$repo/install.sh" --project "$UP" --target claude >/dev/null 2>&1
+run update --check --project "$UP"
+check "update --check flags outdated project vs repo VERSION" sh -c "test '$rc' = 1 && grep -q '^outdated project' '$W/out'"
+(cd "$UP" && "$repo/bin/crew" doctor > "$W/out" 2> "$W/err") || true
+check "doctor warns on outdated project install" has "$W/out" 'warn project install'
+head -n 1 "$repo/VERSION" | tr -d ' \r' > "$W/src/VERSION"
+CREW_SRC=$W/src run update --project "$UP" --target claude
+check "update --project updates project files: exit 0" test "$rc" = 0
+run update --check --project "$UP"
+check "update --check passes after project update" sh -c "test '$rc' = 0 && grep -q '^ok       project' '$W/out'"
+
 rm -rf "$HOME/.crew"
 run doctor
 check "doctor without an install: exit 1" test "$rc" = 1
