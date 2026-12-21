@@ -44,6 +44,21 @@ Not proof: a test that was never seen failing, a test with no assertions, a test
 - Do not assert on call counts or order unless that interaction is the behaviour.
 - A test that needs many mocks signals a design problem; consider simplifying the unit.
 
+## Seam confirmation
+Before writing the first red test, pick the **highest clean test seam** (public API, handler, service entry point or component contract) and note in one line:
+- **What this seam catches:** observable behaviour, validation, mapping and state transitions.
+- **What this seam misses:** real external services, browser layout or real database locks.
+
+Prefer existing seams over inventing private hooks. Verify outcomes through public interfaces instead of inspecting private fields.
+
+## Four anti-patterns to reject
+1. **Implementation-coupled:** asserting private fields, internal helper calls or rigid mock call counts instead of observable behaviour.
+2. **Tautological:** recomputing expected values with the same production formula, or asserting a mock returns what you stubbed.
+3. **Mock drift:** stubbing a boundary with payloads, status codes or nullability shapes the real dependency never produces. Prefer typed fakes aligned to real contracts.
+4. **Horizontal slicing:** writing tests for every layer up front before getting one vertical slice from red to green. Slice vertically one behaviour at a time.
+
+To audit an existing suite for low-value, tautological or mock-heavy tests, use skill:test-audit.
+
 ## Common pitfalls
 - Writing several tests before any code, then getting lost. Keep the loop short.
 - Making a test pass by editing the test. Only change a test when the requirement changed, and say so.

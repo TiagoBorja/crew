@@ -1,7 +1,10 @@
 #!/bin/sh
 # crew - run wrapper for crew agents.
 #
-#   crew run <agent> "<task>" [--tier fast|standard|deep] [--engine codex|claude|copilot] [--cwd DIR] [--dry-run]
+#   crew run <agent> "<task>" [--tier fast|standard|deep] [--engine codex|claude|copilot] [--model MODEL] [--cwd DIR] [--dry-run]
+#   crew explain <agent> [--cwd DIR]
+#   crew learn <list|search|add|stats> ...
+#   crew update [--global | --project [DIR]] [--target claude|codex|copilot|all] [--dry-run] [--check]
 #   crew list | doctor | version | help
 #
 # POSIX sh + awk. CREW_HOME overrides ~/.crew (mainly for tests).
@@ -16,15 +19,22 @@ CFG=$CREW_HOME/config
 usage() {
     cat <<'EOF'
 Usage:
-  crew run <agent> "<task>" [--tier fast|standard|deep] [--engine codex|claude|copilot] [--cwd DIR] [--dry-run]
+  crew run <agent> "<task>" [--tier fast|standard|deep] [--engine codex|claude|copilot] [--model MODEL] [--cwd DIR] [--dry-run]
+  crew explain <agent> [--cwd DIR]
+  crew learn list [--scope project|personal|all] [--tag TAG] [--cwd DIR]
+  crew learn search <query> [--scope project|personal|all] [--cwd DIR]
+  crew learn add "<rule>" --tag TAG [--scope project|personal] [--cwd DIR]
+  crew learn stats [--cwd DIR]
+  crew update [--global | --project [DIR]] [--target claude|codex|copilot|all] [--dry-run] [--check]
   crew list      agents with tier, gate and description
-  crew doctor    installed files vs manifest, tools on PATH, versions
+  crew doctor    installed files vs manifest, project freshness, tools on PATH, versions
   crew version
   crew help
 
 "crew run <agent> -" reads a full HANDOFF block from stdin instead of a one-line task.
---tier (or a "tier:" line in the HANDOFF) runs the agent on another tier than its
-default. Gate agents can be raised but never lowered.
+--tier, --engine and --model (or tier:/engine:/model: lines in the HANDOFF) override
+defaults; RUN_ENGINE_FAST|STANDARD|DEEP in ~/.crew/config enables cross-harness routing
+per tier. Gate agents can be raised but never lowered.
 Agents are looked up in ./.crew/agents (or --cwd) first, then ~/.crew/agents.
 EOF
 }
@@ -160,6 +170,7 @@ cmd_run() {
     r_agent=
     r_task=
     r_engine=
+    r_want_model=
     r_cwd=
     r_dry=0
     r_have_task=0
@@ -169,6 +180,11 @@ cmd_run() {
             --engine)
                 [ $# -gt 1 ] || die 2 "--engine needs a value"
                 r_engine=$2
+                shift
+                ;;
+            --model)
+                [ $# -gt 1 ] || die 2 "--model needs a value"
+                r_want_model=$2
                 shift
                 ;;
             --tier)
@@ -201,11 +217,9 @@ cmd_run() {
         esac
         shift
     done
-    [ -n "$r_agent" ] || die 2 "usage: crew run <agent> \"<task>\" [--tier fast|standard|deep] [--engine codex|claude|copilot] [--cwd DIR] [--dry-run]"
+    [ -n "$r_agent" ] || die 2 "usage: crew run <agent> \"<task>\" [--tier fast|standard|deep] [--engine codex|claude|copilot] [--model MODEL] [--cwd DIR] [--dry-run]"
     valid_name "$r_agent" || die 2 "invalid agent name: $r_agent"
     [ "$r_have_task" = 1 ] && [ -n "$r_task" ] || die 2 "missing task (use - to read a HANDOFF from stdin)"
-    [ -n "$r_engine" ] || r_engine=$(cfg_get RUN_ENGINE codex)
-    case $r_engine in codex | claude | copilot) ;; *) die 2 "invalid engine '$r_engine' (codex, claude or copilot)" ;; esac
     if [ -z "$r_cwd" ]; then r_cwd=$(pwd); fi
     [ -d "$r_cwd" ] || die 2 "--cwd is not a directory: $r_cwd"
     r_cwd=$(cd "$r_cwd" && pwd)
@@ -224,6 +238,12 @@ cmd_run() {
         if [ -z "$r_want_tier" ]; then
             r_want_tier=$(awk '{ sub(/\r$/, "") } /^tier:[ \t]*/ { sub(/^tier:[ \t]*/, ""); sub(/[ \t]+$/, ""); print; exit }' "$TMP/stdin")
         fi
+        if [ -z "$r_engine" ]; then
+            r_engine=$(awk '{ sub(/\r$/, "") } /^engine:[ \t]*/ { sub(/^engine:[ \t]*/, ""); sub(/[ \t]+$/, ""); print; exit }' "$TMP/stdin")
+        fi
+        if [ -z "$r_want_model" ]; then
+            r_want_model=$(awk '{ sub(/\r$/, "") } /^model:[ \t]*/ { sub(/^model:[ \t]*/, ""); sub(/[ \t]+$/, ""); print; exit }' "$TMP/stdin")
+        fi
     fi
     r_default_tier=$r_tier
     if [ -n "$r_want_tier" ]; then
@@ -233,6 +253,11 @@ cmd_run() {
         fi
         r_tier=$r_want_tier
     fi
+    if [ -z "$r_engine" ]; then
+        r_engine=$(tier_engine "$r_tier")
+    fi
+    case $r_engine in codex | claude | copilot) ;; *) die 2 "invalid engine '$r_engine' (codex, claude or copilot)" ;; esac
+
     r_guard=$CREW_HOME/guardrails.md
     if [ ! -f "$r_guard" ]; then
         echo "crew: warning: $r_guard not found; run install.sh first" >&2
@@ -249,6 +274,19 @@ cmd_run() {
     esac
 }
 
+tier_engine() { # tier -> effective engine
+    case $1 in
+        fast) te=$(cfg_get RUN_ENGINE_FAST "") ;;
+        standard) te=$(cfg_get RUN_ENGINE_STANDARD "") ;;
+        *) te=$(cfg_get RUN_ENGINE_DEEP "") ;;
+    esac
+    if [ -n "$te" ]; then
+        printf '%s\n' "$te"
+    else
+        cfg_get RUN_ENGINE codex
+    fi
+}
+
 tier_rank() {
     case $1 in fast) echo 1 ;; standard) echo 2 ;; *) echo 3 ;; esac
 }
@@ -260,10 +298,12 @@ dry_header() {
 
 run_codex() {
     set -- codex exec --profile "crew-$r_tier"
+    if [ -n "$r_want_model" ]; then set -- "$@" -m "$r_want_model"; fi
     if [ "$r_ro" = true ]; then set -- "$@" --sandbox read-only; fi
     set -- "$@" -
     if [ "$r_dry" = 1 ]; then
         dry_header
+        if [ -n "$r_want_model" ]; then printf 'model: %s\n' "$r_want_model"; fi
         echo "command: $*"
         echo "--- prompt (stdin) ---"
         cat "$TMP/prompt"
@@ -277,11 +317,15 @@ run_codex() {
 }
 
 run_claude() {
-    case $r_tier in
-        fast) r_model=$(cfg_get CLAUDE_MODEL_FAST haiku) ;;
-        standard) r_model=$(cfg_get CLAUDE_MODEL_STANDARD sonnet) ;;
-        *) r_model=$(cfg_get CLAUDE_MODEL_DEEP opus) ;;
-    esac
+    if [ -n "$r_want_model" ]; then
+        r_model=$r_want_model
+    else
+        case $r_tier in
+            fast) r_model=$(cfg_get CLAUDE_MODEL_FAST haiku) ;;
+            standard) r_model=$(cfg_get CLAUDE_MODEL_STANDARD sonnet) ;;
+            *) r_model=$(cfg_get CLAUDE_MODEL_DEEP opus) ;;
+        esac
+    fi
     r_omit=0
     case $r_caps in *mcp*) if [ "$r_ro" != true ]; then r_omit=1; fi ;; esac
     r_tools=
@@ -310,11 +354,15 @@ run_claude() {
 }
 
 run_copilot() {
-    case $r_tier in
-        fast) r_model=$(cfg_get COPILOT_MODEL_FAST "") ;;
-        standard) r_model=$(cfg_get COPILOT_MODEL_STANDARD "") ;;
-        *) r_model=$(cfg_get COPILOT_MODEL_DEEP "") ;;
-    esac
+    if [ -n "$r_want_model" ]; then
+        r_model=$r_want_model
+    else
+        case $r_tier in
+            fast) r_model=$(cfg_get COPILOT_MODEL_FAST "") ;;
+            standard) r_model=$(cfg_get COPILOT_MODEL_STANDARD "") ;;
+            *) r_model=$(cfg_get COPILOT_MODEL_DEEP "") ;;
+        esac
+    fi
     set -- copilot -s --no-ask-user --allow-all-tools
     if [ -n "$r_model" ]; then set -- "$@" --model "$r_model"; fi
     case $r_caps in *shell*) ;; *) set -- "$@" --deny-tool shell ;; esac
@@ -378,6 +426,12 @@ doctor_entries() { # manifest -> path TAB sha TAB kind
         /^\{"path":/ { printf "%s\t%s\t%s\n", fld($0, "path"), fld($0, "sha256"), fld($0, "kind") }' "$1"
 }
 
+manifest_scope_entries() { # manifest scope -> path TAB sha TAB kind TAB version
+    awk -v sc="$2" '
+        function fld(l, k,   i, r) { i = index(l, "\"" k "\":\""); if (!i) return ""; r = substr(l, i + length(k) + 4); return substr(r, 1, index(r, "\"") - 1) }
+        /^\{"path":/ { if (fld($0, "scope") == sc) printf "%s\t%s\t%s\t%s\n", fld($0, "path"), fld($0, "sha256"), fld($0, "kind"), fld($0, "version") }' "$1"
+}
+
 block_inner() { # file begin end
     awk -v b="$2" -v e="$3" '
         $0 == e && inb { exit }
@@ -412,7 +466,7 @@ cmd_doctor() {
     sv=$(source_version)
     echo "ok   installed version: ${iv:-unknown}; source version: ${sv:-unknown}"
     if [ -n "$iv" ] && [ -n "$sv" ] && [ "$iv" != "$sv" ]; then
-        echo "warn installed version differs from source: run ./install.sh --update"
+        echo "warn installed version differs from source: run crew update --global"
     fi
     if [ ! -f "$CREW_HOME/manifest.json" ]; then
         echo "FAIL manifest missing: $CREW_HOME/manifest.json"
@@ -432,6 +486,18 @@ cmd_doctor() {
             fi
         done < "$TMP/entries"
         echo "ok   $n_ok manifest entries match"
+
+        pdir=$(pwd -P)
+        manifest_scope_entries "$CREW_HOME/manifest.json" "project:$pdir" > "$TMP/proj_entries"
+        if [ -s "$TMP/proj_entries" ]; then
+            pver=$(awk -F '\t' '{ print $4; exit }' "$TMP/proj_entries")
+            cur=${sv:-$iv}
+            if [ -n "$pver" ] && [ -n "$cur" ] && [ "$pver" != "$cur" ]; then
+                echo "warn project install ($pdir) is on crew $pver; current is $cur: run crew update --project"
+            else
+                echo "ok   project install ($pdir): crew ${pver:-unknown}"
+            fi
+        fi
     fi
     for t in awk codex claude copilot; do
         if command -v "$t" >/dev/null 2>&1; then
@@ -453,6 +519,395 @@ cmd_doctor() {
     exit "$bad"
 }
 
+# ---- explain ----------------------------------------------------------------
+
+cmd_explain() {
+    e_agent=
+    e_cwd=
+    while [ $# -gt 0 ]; do
+        case $1 in
+            --cwd)
+                [ $# -gt 1 ] || die 2 "--cwd needs a value"
+                e_cwd=$2
+                shift
+                ;;
+            --help | -h)
+                usage
+                exit 0
+                ;;
+            -*) die 2 "unknown option: $1" ;;
+            *)
+                if [ -z "$e_agent" ]; then e_agent=$1; else die 2 "unexpected argument: $1"; fi
+                ;;
+        esac
+        shift
+    done
+    [ -n "$e_agent" ] || die 2 "usage: crew explain <agent> [--cwd DIR]"
+    valid_name "$e_agent" || die 2 "invalid agent name: $e_agent"
+    if [ -z "$e_cwd" ]; then e_cwd=$(pwd); fi
+    [ -d "$e_cwd" ] || die 2 "--cwd is not a directory: $e_cwd"
+    e_cwd=$(cd "$e_cwd" && pwd)
+    e_file=$(resolve_agent "$e_agent" "$e_cwd")
+    [ -n "$e_file" ] || die 2 "agent not found: $e_agent (looked in $e_cwd/.crew/agents and $CREW_HOME/agents)"
+
+    e_scope=global
+    if [ "$e_file" = "$e_cwd/.crew/agents/$e_agent.md" ]; then e_scope="project override"; fi
+    e_tier=$(fm_get "$e_file" tier)
+    e_gate=$(fm_get "$e_file" gate)
+    e_ro=$(fm_get "$e_file" reads_only)
+    e_caps=$(fm_get "$e_file" capabilities)
+    e_desc=$(fm_get "$e_file" description)
+
+    case $e_tier in
+        fast)
+            e_cm=$(cfg_get CLAUDE_MODEL_FAST haiku)
+            e_xm=$(cfg_get CODEX_MODEL_FAST "")
+            e_xe=$(cfg_get CODEX_EFFORT_FAST low)
+            e_pm=$(cfg_get COPILOT_MODEL_FAST "")
+            ;;
+        standard)
+            e_cm=$(cfg_get CLAUDE_MODEL_STANDARD sonnet)
+            e_xm=$(cfg_get CODEX_MODEL_STANDARD "")
+            e_xe=$(cfg_get CODEX_EFFORT_STANDARD medium)
+            e_pm=$(cfg_get COPILOT_MODEL_STANDARD "")
+            ;;
+        *)
+            e_cm=$(cfg_get CLAUDE_MODEL_DEEP opus)
+            e_xm=$(cfg_get CODEX_MODEL_DEEP "")
+            e_xe=$(cfg_get CODEX_EFFORT_DEEP high)
+            e_pm=$(cfg_get COPILOT_MODEL_DEEP "")
+            ;;
+    esac
+    e_eng=$(tier_engine "$e_tier")
+    case $e_eng in
+        claude) e_eff=$e_cm ;;
+        codex) e_eff="${e_xm:-(default)} (effort: $e_xe)" ;;
+        copilot) e_eff="${e_pm:-(session model)}" ;;
+        *) e_eff="(unknown)" ;;
+    esac
+
+    e_skills=$(awk '
+        { s = $0
+          while (match(s, /skill:[a-z0-9][a-z0-9-]*/)) {
+              pre = (RSTART > 1) ? substr(s, RSTART - 1, 1) : ""
+              nm = substr(s, RSTART + 6, RLENGTH - 6)
+              s = substr(s, RSTART + RLENGTH)
+              if (pre ~ /[A-Za-z0-9]/) continue
+              sub(/-+$/, "", nm)
+              if (!(nm in seen)) { seen[nm] = 1; out = out (out == "" ? "" : ", ") nm }
+          } }
+        END { print (out == "" ? "none" : out) }' "$e_file")
+
+    printf 'agent: %s\n' "$e_agent"
+    printf 'source: %s (%s)\n' "$e_file" "$e_scope"
+    printf 'tier: %s\n' "$e_tier"
+    printf 'effective: %s / %s\n' "$e_eng" "$e_eff"
+    if [ "$e_gate" = true ]; then
+        printf 'gate: true (can be raised, never lowered)\n'
+    else
+        printf 'gate: %s\n' "${e_gate:-false}"
+    fi
+    printf 'reads_only: %s\n' "${e_ro:-false}"
+    printf 'capabilities: %s\n' "$e_caps"
+    printf 'models:\n'
+    printf '  claude:  %s\n' "$e_cm"
+    printf '  codex:   %s (effort: %s)\n' "${e_xm:-(default)}" "$e_xe"
+    printf '  copilot: %s\n' "${e_pm:-(session model)}"
+    printf 'skills: %s\n' "$e_skills"
+    printf 'description: %s\n' "$e_desc"
+}
+
+# ---- learn ------------------------------------------------------------------
+
+learn_file_for() { # scope cwd
+    if [ "$1" = project ]; then
+        printf '%s\n' "$2/.crew/learnings.md"
+    else
+        printf '%s\n' "$CREW_HOME/learnings.md"
+    fi
+}
+
+learn_count() { # file
+    if [ -f "$1" ]; then
+        awk '/^- / { n++ } END { print n + 0 }' "$1"
+    else
+        echo 0
+    fi
+}
+
+learn_check_safe() { # rule-file -> 0 clean, 1 unsafe
+    lc_script=$(script_dir)/../scripts/check-terms.sh
+    if [ -f "$lc_script" ]; then
+        sh "$lc_script" --message "$1" >/dev/null 2>&1 || return 1
+        return 0
+    fi
+    awk '
+        BEGIN { pk = "-----" "BEGIN [A-Z ]*PRIVATE KEY" "-----"; hit = 0 }
+        {
+            if ($0 ~ pk) hit = 1
+            if ($0 ~ /AKIA[0-9A-Z]{16,}/) hit = 1
+            if ($0 ~ /ghp_[A-Za-z0-9]{36,}/) hit = 1
+            if ($0 ~ /xox[baprs]-/) hit = 1
+        }
+        END { exit hit }' "$1"
+}
+
+learn_print_scope() { # scope cwd tag query
+    lp_file=$(learn_file_for "$1" "$2")
+    [ -f "$lp_file" ] || return 0
+    awk -v sc="$1" -v tg="$3" -v q="$4" '
+        /^- / {
+            line = $0
+            if (tg != "" && index(tolower(line), "[" tolower(tg) "]") == 0) next
+            if (q != "" && index(tolower(line), tolower(q)) == 0) next
+            printf "[%s] %s\n", sc, line
+        }' "$lp_file"
+}
+
+cmd_learn() {
+    [ $# -gt 0 ] || die 2 "usage: crew learn <list|search|add|stats> ..."
+    l_sub=$1
+    shift
+    l_scope=
+    l_tag=
+    l_cwd=
+    l_arg=
+    while [ $# -gt 0 ]; do
+        case $1 in
+            --scope)
+                [ $# -gt 1 ] || die 2 "--scope needs a value"
+                l_scope=$2
+                shift
+                ;;
+            --tag)
+                [ $# -gt 1 ] || die 2 "--tag needs a value"
+                l_tag=$2
+                shift
+                ;;
+            --cwd)
+                [ $# -gt 1 ] || die 2 "--cwd needs a value"
+                l_cwd=$2
+                shift
+                ;;
+            --help | -h)
+                usage
+                exit 0
+                ;;
+            -*) die 2 "unknown option: $1" ;;
+            *)
+                if [ -z "$l_arg" ]; then l_arg=$1; else die 2 "unexpected argument: $1"; fi
+                ;;
+        esac
+        shift
+    done
+    if [ -z "$l_cwd" ]; then l_cwd=$(pwd); fi
+    [ -d "$l_cwd" ] || die 2 "--cwd is not a directory: $l_cwd"
+    l_cwd=$(cd "$l_cwd" && pwd)
+
+    case $l_sub in
+        list)
+            [ -z "$l_arg" ] || die 2 "unexpected argument for learn list: $l_arg"
+            [ -n "$l_scope" ] || l_scope=all
+            case $l_scope in project | personal | all) ;; *) die 2 "invalid scope '$l_scope' (project, personal or all)" ;; esac
+            if [ -n "$l_tag" ]; then valid_name "$l_tag" || die 2 "invalid tag: $l_tag"; fi
+            if [ "$l_scope" = project ] || [ "$l_scope" = all ]; then learn_print_scope project "$l_cwd" "$l_tag" ""; fi
+            if [ "$l_scope" = personal ] || [ "$l_scope" = all ]; then learn_print_scope personal "$l_cwd" "$l_tag" ""; fi
+            ;;
+        search)
+            [ -n "$l_arg" ] || die 2 "usage: crew learn search <query> [--scope project|personal|all] [--cwd DIR]"
+            [ -n "$l_scope" ] || l_scope=all
+            case $l_scope in project | personal | all) ;; *) die 2 "invalid scope '$l_scope' (project, personal or all)" ;; esac
+            if [ "$l_scope" = project ] || [ "$l_scope" = all ]; then learn_print_scope project "$l_cwd" "$l_tag" "$l_arg"; fi
+            if [ "$l_scope" = personal ] || [ "$l_scope" = all ]; then learn_print_scope personal "$l_cwd" "$l_tag" "$l_arg"; fi
+            ;;
+        stats)
+            [ -z "$l_arg" ] || die 2 "unexpected argument for learn stats: $l_arg"
+            pf=$(learn_file_for project "$l_cwd")
+            uf=$(learn_file_for personal "$l_cwd")
+            pc=$(learn_count "$pf")
+            uc=$(learn_count "$uf")
+            printf 'project:  %d / 200 (%s)\n' "$pc" "$pf"
+            printf 'personal: %d / 200 (%s)\n' "$uc" "$uf"
+            if [ "$pc" -ge 180 ]; then echo "warn project learnings nearing 200-entry cap; run review-learnings" >&2; fi
+            if [ "$uc" -ge 180 ]; then echo "warn personal learnings nearing 200-entry cap; run review-learnings" >&2; fi
+            ;;
+        add)
+            [ -n "$l_arg" ] || die 2 "usage: crew learn add \"<rule>\" --tag TAG [--scope project|personal] [--cwd DIR]"
+            [ -n "$l_tag" ] || die 2 "learn add requires --tag TAG"
+            valid_name "$l_tag" || die 2 "invalid tag (must be kebab-case): $l_tag"
+            if [ -z "$l_scope" ]; then
+                if [ -d "$l_cwd/.crew" ]; then l_scope=project; else l_scope=personal; fi
+            fi
+            case $l_scope in project | personal) ;; *) die 2 "invalid scope '$l_scope' (project or personal)" ;; esac
+            if [ "$(printf '%s\n' "$l_arg" | wc -l | tr -d ' ')" -gt 1 ]; then
+                die 2 "learning rule must be a single line"
+            fi
+            mktmp
+            printf '%s\n' "$l_arg" > "$TMP/rule"
+            if ! learn_check_safe "$TMP/rule"; then
+                die 1 "refused: learning contains a secret pattern or denylisted term"
+            fi
+            lf=$(learn_file_for "$l_scope" "$l_cwd")
+            cnt=$(learn_count "$lf")
+            if [ "$cnt" -ge 200 ]; then
+                die 1 "learnings file reached the 200-entry cap ($lf); prune stale entries first"
+            fi
+            if [ -f "$lf" ]; then
+                dup=$(awk -v r="$l_arg" '
+                    /^- / {
+                        s = $0
+                        sub(/^- (\[[0-9]{4}-[0-9]{2}-[0-9]{2}\] )?(\[[a-z0-9-]+\] )?/, "", s)
+                        if (tolower(s) == tolower(r)) { print 1; exit }
+                    }' "$lf")
+                if [ "$dup" = 1 ]; then
+                    echo "crew learn: already recorded in $lf"
+                    return 0
+                fi
+            fi
+            mkdir -p "$(dirname "$lf")"
+            if [ ! -f "$lf" ] || [ ! -s "$lf" ]; then
+                printf '# Learnings\n\n' > "$lf"
+            fi
+            today=$(date -u +%Y-%m-%d)
+            printf -- '- [%s] [%s] %s\n' "$today" "$l_tag" "$l_arg" >> "$lf"
+            cnt=$((cnt + 1))
+            printf 'added (%s, %d/200): %s\n' "$l_scope" "$cnt" "$lf"
+            if [ "$cnt" -ge 180 ]; then echo "warn $l_scope learnings at $cnt/200; consider pruning" >&2; fi
+            ;;
+        *) die 2 "unknown learn subcommand: $l_sub (use list, search, add or stats)" ;;
+    esac
+}
+
+# ---- update -----------------------------------------------------------------
+
+check_scope_entries() { # entries-file expected-ver label update-cmd -> prints lines, returns 0 ok / 1 issue
+    cs_bad=0
+    cs_drift=0
+    cs_ver=
+    tab=$(printf '\t')
+    while IFS="$tab" read -r p s k v; do
+        [ -n "$p" ] || continue
+        if [ -z "$cs_ver" ]; then cs_ver=$v; fi
+        if [ ! -e "$p" ] && [ ! -L "$p" ]; then
+            cs_drift=$((cs_drift + 1))
+        elif [ "$(entry_sha "$p" "$k")" != "$s" ]; then
+            cs_drift=$((cs_drift + 1))
+        fi
+    done < "$1"
+    if [ -n "$cs_ver" ] && [ -n "$2" ] && [ "$cs_ver" != "$2" ]; then
+        echo "outdated $3: installed $cs_ver, current $2 (run: $4)"
+        cs_bad=1
+    elif [ "$cs_drift" -gt 0 ]; then
+        echo "drift    $3: $cs_drift file(s) missing or changed (run: $4)"
+        cs_bad=1
+    else
+        echo "ok       $3: up to date (crew ${cs_ver:-unknown})"
+    fi
+    return "$cs_bad"
+}
+
+cmd_update() {
+    u_global=0
+    u_proj=0
+    u_pdir=
+    u_target=
+    u_dry=0
+    u_check=0
+    while [ $# -gt 0 ]; do
+        case $1 in
+            --global) u_global=1 ;;
+            --project)
+                u_proj=1
+                if [ $# -gt 1 ]; then
+                    case $2 in -*) ;; *) u_pdir=$2; shift ;; esac
+                fi
+                ;;
+            --target)
+                [ $# -gt 1 ] || die 2 "--target needs a value"
+                u_target=$2
+                shift
+                ;;
+            --dry-run) u_dry=1 ;;
+            --check) u_check=1 ;;
+            --help | -h)
+                usage
+                exit 0
+                ;;
+            *) die 2 "unknown option: $1" ;;
+        esac
+        shift
+    done
+    if [ "$u_global" = 1 ] && [ "$u_proj" = 1 ]; then
+        die 2 "--global and --project are mutually exclusive"
+    fi
+    if [ "$u_proj" = 1 ]; then
+        [ -n "$u_pdir" ] || u_pdir=$(pwd -P)
+        [ -d "$u_pdir" ] || die 2 "project directory does not exist: $u_pdir"
+        u_pdir=$(cd "$u_pdir" && pwd -P)
+    fi
+
+    if [ "$u_check" = 1 ]; then
+        mktmp
+        u_bad=0
+        iv=
+        if [ -f "$CREW_HOME/VERSION" ]; then iv=$(head -n 1 "$CREW_HOME/VERSION" | tr -d ' \r'); fi
+        sv=$(source_version)
+        cur=${sv:-$iv}
+
+        if [ "$u_proj" = 0 ]; then
+            if [ ! -f "$CREW_HOME/manifest.json" ]; then
+                echo "outdated global: crew is not installed in $CREW_HOME (run: install.sh --global)"
+                u_bad=1
+            else
+                manifest_scope_entries "$CREW_HOME/manifest.json" global > "$TMP/g_entries"
+                if [ -s "$TMP/g_entries" ]; then
+                    check_scope_entries "$TMP/g_entries" "$cur" "global" "crew update --global" || u_bad=1
+                elif [ -n "$iv" ] && [ -n "$sv" ] && [ "$iv" != "$sv" ]; then
+                    echo "outdated global: installed $iv, source $sv (run: crew update --global)"
+                    u_bad=1
+                else
+                    echo "ok       global: crew ${iv:-unknown}"
+                fi
+            fi
+        fi
+
+        if [ "$u_global" = 0 ]; then
+            [ -n "$u_pdir" ] || u_pdir=$(pwd -P)
+            if [ -f "$CREW_HOME/manifest.json" ]; then
+                manifest_scope_entries "$CREW_HOME/manifest.json" "project:$u_pdir" > "$TMP/p_entries"
+            else
+                : > "$TMP/p_entries"
+            fi
+            if [ -s "$TMP/p_entries" ]; then
+                check_scope_entries "$TMP/p_entries" "$cur" "project ($u_pdir)" "crew update --project \"$u_pdir\"" || u_bad=1
+            elif [ -d "$u_pdir/.crew" ]; then
+                echo "info     project ($u_pdir): .crew/ present without a project install (uses global crew ${iv:-unknown})"
+            else
+                echo "info     project ($u_pdir): no project install (uses global crew ${iv:-unknown})"
+            fi
+            if [ -f "$u_pdir/.crew/context.md" ]; then
+                echo "ok       project context: $u_pdir/.crew/context.md"
+            else
+                echo "info     no .crew/context.md in $u_pdir (run onboard)"
+            fi
+        fi
+        exit "$u_bad"
+    fi
+
+    u_inst=$(script_dir)/../install.sh
+    if [ ! -f "$u_inst" ] && [ -n "${CREW_SRC:-}" ]; then u_inst=$CREW_SRC/install.sh; fi
+    [ -f "$u_inst" ] || die 1 "install.sh not found at $u_inst (set CREW_SRC to your crew clone)"
+    set -- sh "$u_inst" --update
+    if [ "$u_proj" = 1 ]; then
+        set -- "$@" --project "$u_pdir"
+    else
+        set -- "$@" --global
+    fi
+    if [ -n "$u_target" ]; then set -- "$@" --target "$u_target"; fi
+    if [ "$u_dry" = 1 ]; then set -- "$@" --dry-run; fi
+    exec "$@"
+}
+
 # ---- dispatch ---------------------------------------------------------------
 
 if [ $# -eq 0 ]; then
@@ -463,6 +918,9 @@ cmd=$1
 shift
 case $cmd in
     run) cmd_run "$@" ;;
+    explain) cmd_explain "$@" ;;
+    learn) cmd_learn "$@" ;;
+    update) cmd_update "$@" ;;
     list) cmd_list ;;
     doctor) cmd_doctor ;;
     version | --version)

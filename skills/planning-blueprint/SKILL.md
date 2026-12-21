@@ -29,6 +29,7 @@ Risks: <risk -> mitigation>
 - Owner: <agent or person>
 - Depends on: none | T<n>
 - File scope: <paths this task may touch, and only these>
+- Context brief: <goal, invariants that must hold and verification commands, so an agent can execute the unit cold without prior chat history>
 - Steps: <numbered, concrete>
 - Acceptance check: <command or observation proving it done>
 - Tests: <test to write first>
@@ -60,4 +61,5 @@ Risks: <risk -> mitigation>
 
 ## Presenting
 - Show the plan to the user and get confirmation before implementation for non-trivial work.
+- Rewrite, do not overlay: when the design changes, rewrite the plan as one clean document instead of stacking "Revision N" notes on top of stale steps.
 - Keep the plan current: mark tasks done with the evidence, and record deviations and why.
