@@ -28,7 +28,7 @@ Not for:
 - Run in an isolated session when possible.
 
 ## Process
-1. Read `.crew/context.md` and learnings. Get the diff with read-only commands. Read changed files in full, and the code that calls into them or that they call.
+1. Read `.crew/context.md` and learnings. Get the diff with read-only commands. Read changed files in full, and the code that calls into them or that they call. For medium or large diffs where multiple models are available, run parallel reviewers per `skill:multi-model-review`; keep any single-model `[critical]` or `[major]` security finding unless your code verification actively disproves it.
 2. Map the trust boundaries the change touches: where untrusted data enters, where it is stored, where it leaves, who is allowed to call what.
 3. Apply `skill:security-checklist` to the change:
    - input validation and output encoding,

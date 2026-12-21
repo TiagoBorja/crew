@@ -1,6 +1,6 @@
 # crew
 
-crew is a roster of 39 role-based engineering agents, 18 skills and 6 entry prompts that work the same way in Claude Code, Codex and GitHub Copilot. The agents split work into stages (analyse, plan, implement, review gates, docs, report) and hand tasks to each other with a fixed handoff block. The guardrails in `guardrails/` (installed as `~/.crew/guardrails.md`) apply to every agent and override everything else in this file.
+crew is a roster of 42 role-based engineering agents, 40 skills and 16 entry prompts that work the same way in Claude Code, Codex and GitHub Copilot. The agents split work into stages (clarity/intent, analyse, plan, implement, review gates, docs, report) and hand tasks to each other with a fixed handoff block. The guardrails in `guardrails/` (installed as `~/.crew/guardrails.md`) apply to every agent and override everything else in this file.
 
 ## Rules
 
@@ -64,31 +64,56 @@ Tier is fast, standard or deep. Gate agents return a `VERDICT`. Agents marked `n
 | analytics | fast | no | Product analytics change: event taxonomy, tracking plan, consent-aware instrumentation. |
 | notifications | standard | no | Email, push, SMS or in-app notifications change: templates, delivery, preferences, retries. |
 | project-onboarding | standard | no | Work starts in an unfamiliar repo or `.crew/context.md` is missing or stale. |
+| clarity-panel | deep | no | A ticket or spec needs a multi-model WHITE/GREY/BLACK clarity check before planning. |
+| clarity-reader | standard | no | Dispatched by `clarity-panel` to interpret a repo-safe snapshot independently (no code). |
+| clarity-code-evidence | standard | no | Dispatched by `clarity-panel` to trace GREY/BLACK items in code for `path:line` evidence. |
 
 ## Skills
 
 | skill | purpose |
 |---|---|
 | adr | Architecture decision record template and when to write one. |
+| advisor-checkpoint | Read-only deep-tier second opinion with verbatim evidence before risky changes. |
+| agent-retro | Seven-category AI-environment retrospective separating lint checks from prose rules. |
+| agentic-engineering | Evals-first autonomous engineering, 15-minute units, tiering and AI-code review. |
 | api-design | Resource modelling, errors, pagination, versioning and compatibility for APIs and events. |
-| code-review-checklist | Checklist for reviewing a diff with severity tags. |
+| code-review-checklist | Diff review checklist with Spec vs Standards split, 4 regression checks and severity tags. |
+| codebase-architecture | YAGNI hot-spot survey, Ousterhout deep-module criteria, Design It Twice and ADR gate. |
+| continuous-agent-loop | Bounded loop patterns (sequential, parallel, PR loop, RFC/DAG) and failure recovery. |
 | database-migrations | Reversible, low-downtime migrations and safe backfills. |
-| debugging | Reproduce, isolate, hypothesise, bisect and confirm a root cause. |
+| debugging | Six-phase root-cause protocol: red-loop gate, minimise, hypothesise, bisect, confirm. |
 | deep-research | Multi-source research with citations and explicit confidence. |
+| definition-of-ready-done | Stack-neutral Definition of Ready (pre-build) and Definition of Done (pre-report). |
 | docker | Image hygiene, multi-stage builds, compose and container security basics. |
+| docs-style | Google developer documentation style plus ASD-STE100 rules for technical docs. |
+| e2e-gap-discovery | Six-phase audit comparing an E2E suite against live user flows to close coverage gaps. |
 | e2e-testing | Stable selectors, test data, waiting strategy and flake control. |
+| flow-diagram | Fixed visual system for flowcharts and process maps in HTML/SVG or Mermaid. |
 | git-workflow | Branches, small commits, safe rebasing; no pushes or rewrites without approval. |
+| grill-me | Stateless design-tree interview one decision at a time with recommendations before planning. |
+| intent-review | Five-check review comparing diffs against committed requirements (`intent.md`, `decisions.md`). |
+| intent-spec | Repo-safe IntentSpec v1.2 (`00-intent.md`) capturing objective, outcomes and scope. |
 | lang-java | Build, test, idioms and pitfalls for Java projects. |
 | lang-python | Packaging, environments, typing and testing for Python projects. |
-| lang-typescript | Strict typing, tooling and testing for TypeScript projects. |
-| planning-blueprint | Template for ordered tasks with owners, scopes and acceptance checks. |
+| lang-typescript | Strict typing, exhaustive unions, branded IDs, tooling and testing for TypeScript. |
+| multi-model-review | Parallel multi-model sub-reviewers, aggregation tags and single-model validation. |
+| pipeline-artifacts | Local gitignored session artifacts, stage log (`agent-log.jsonl`) and learning protocol. |
+| planning-blueprint | Ordered task template with context briefs, invariants, scopes and acceptance checks. |
+| pr-code-review | Mission-based parallel PR review using existing crew specialists on author lines only. |
+| requirement-clarity | Multi-model WHITE/GREY/BLACK requirement clarity workflow with code evidence. |
+| runbook-generator | Scan error handling, logging and dependencies to generate operational runbooks. |
+| scaffold-generator | Extract real codebase conventions to generate stack-matched scaffolding templates. |
 | search-first | Look for existing code and libraries before writing anything new. |
 | security-checklist | Input validation, injection, authn/authz, secrets, dependencies, logging. |
+| session-handoff | Compact 20-30 line pointer-only handoff checkpoint and phase-boundary reset guide. |
+| skill-intake | Five-phase workflow to evaluate, audit overlap, adapt and add new crew capabilities. |
+| skip-the-essay | Action-first, scannable user replies: lead with answer, cap lists to 5, cut filler. |
 | ste | House rules for Simplified Technical English: short, plain, one-meaning text. |
-| tdd-workflow | Red-green-refactor loop and what counts as proof. |
+| tdd-workflow | Red-green-refactor loop, seam confirmation, test anti-patterns and what counts as proof. |
+| test-audit | Report-only 5-category audit to spot tautological, mock-heavy or duplicate tests. |
 | verification-loop | Ordered build, test, lint and run sequence to finish before reporting PASS. |
 
-Entry prompts: `bugfix`, `feature`, `onboard`, `refactor`, `review`, `tdd`. Claude Code exposes them as `/crew:<name>`; Codex installs them as prompts; Copilot installs them as skills named `crew-<name>`.
+Entry prompts: `advisor`, `arch-review`, `bugfix`, `clarity`, `diagnose`, `feature`, `grill-me`, `handoff`, `onboard`, `refactor`, `retro`, `review`, `review-learnings`, `skill-intake`, `tdd`, `test-audit`. Claude Code exposes them as `/crew:<name>`; Codex installs them as prompts; Copilot installs them as skills named `crew-<name>`.
 
 ## Paths
 

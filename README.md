@@ -1,7 +1,7 @@
 # crew
 
 crew is a personal, project-agnostic multi-agent framework for AI coding
-tools. It ships 39 role-based agents, 18 skills and 6 entry prompts, written
+tools. It ships 42 role-based agents, 40 skills and 16 entry prompts, written
 once as neutral markdown and rendered by `install.sh` into the native formats
 of Claude Code, Codex CLI and GitHub Copilot (Copilot CLI and the Copilot
 app). Any other tool that reads `AGENTS.md` can use the
@@ -10,8 +10,7 @@ same roles inline. Agents are stack-neutral; project facts live in
 
 crew is not related to CrewAI.
 
-Status: 0.1.0. The Claude Code, Codex CLI and Copilot integrations have not yet
-been verified against the real tools (see `CHANGELOG.md`).
+Status: 0.2.0. See `CHANGELOG.md` for verified integrations and known limitations.
 
 ## Quick start
 
@@ -215,25 +214,44 @@ Tiers (fast, standard, deep) map to models, see Configuration. Gates return a
 | Agent | Purpose |
 |---|---|
 | project-onboarding | Inspects a repository, writes `.crew/context.md`, proposes initial learnings. |
+| clarity-panel | Multi-model WHITE/GREY/BLACK requirement clarity check with independent readers and code evidence. |
+| clarity-reader | Independent panel reader that interprets a repo-safe requirement snapshot without seeing code. |
+| clarity-code-evidence | Traces GREY and BLACK clarity items through code to gather `path:line` evidence and suggested answers. |
 
 ## Skills and prompts
 
-Skills: `adr`, `api-design`, `code-review-checklist`, `database-migrations`,
-`debugging`, `deep-research`, `docker`, `e2e-testing`, `git-workflow`,
-`lang-java`, `lang-python`, `lang-typescript`, `planning-blueprint`,
-`search-first`, `security-checklist`, `ste`, `tdd-workflow`,
+Skills: `adr`, `advisor-checkpoint`, `agent-retro`, `agentic-engineering`,
+`api-design`, `code-review-checklist`, `codebase-architecture`,
+`continuous-agent-loop`, `database-migrations`, `debugging`, `deep-research`,
+`definition-of-ready-done`, `docker`, `docs-style`, `e2e-gap-discovery`,
+`e2e-testing`, `flow-diagram`, `git-workflow`, `grill-me`, `intent-review`,
+`intent-spec`, `lang-java`, `lang-python`, `lang-typescript`,
+`multi-model-review`, `pipeline-artifacts`, `planning-blueprint`,
+`pr-code-review`, `requirement-clarity`, `runbook-generator`,
+`scaffold-generator`, `search-first`, `security-checklist`, `session-handoff`,
+`skill-intake`, `skip-the-essay`, `ste`, `tdd-workflow`, `test-audit`,
 `verification-loop`.
 
 Prompts:
 
 | Prompt | Purpose |
 |---|---|
-| feature | Full delivery pipeline for a new feature, from intake to report. |
+| advisor | Read-only deep-tier second-opinion checkpoint with verbatim evidence. |
+| arch-review | YAGNI-scoped architectural debt audit and deep-module review. |
 | bugfix | Reproduce with a failing test, find the root cause, fix minimally, verify, review. |
-| review | Review the working-tree diff or a ref range, findings by severity plus verdict. |
-| refactor | Behaviour-preserving cleanup in small verified steps. |
-| tdd | Test-first implementation of a small, well-defined unit. |
+| clarity | Run the multi-model WHITE/GREY/BLACK requirement clarity panel. |
+| diagnose | Six-phase read-only root-cause bug diagnosis without editing source files. |
+| feature | Full delivery pipeline for a new feature, from intake to report. |
+| grill-me | Stateless design-tree interview one decision at a time before planning. |
+| handoff | Save or restore a compact 20-30 line working-context handoff checkpoint. |
 | onboard | Create or refresh `.crew/context.md` for the current repository. |
+| refactor | Behaviour-preserving cleanup in small verified steps. |
+| retro | Seven-category read-only retrospective of the AI engineering environment. |
+| review | Review the working-tree diff or a ref range, findings by severity plus verdict. |
+| review-learnings | Audit, deduplicate and prune `.crew/learnings.md` and `~/.crew/learnings.md`. |
+| skill-intake | Evaluate, audit overlap, adapt and plan a new skill, agent or prompt for crew. |
+| tdd | Test-first implementation of a small, well-defined unit. |
+| test-audit | Report-only five-category audit of a test suite for low-value or brittle tests. |
 
 ## Configuration, context and learnings
 
@@ -308,9 +326,9 @@ are reported and kept. `config`, `learnings.md` and `context.md` are yours.
 
 ## Supported versions
 
-Version 0.1.0. The installer targets macOS and Linux (CI runs both) with POSIX
-`sh` and `awk`. Claude Code, Codex CLI and Copilot CLI versions are not pinned; the
-integrations have not yet been verified against real releases.
+Version 0.2.0. The installer targets macOS and Linux (CI runs both) with POSIX
+`sh` and `awk`. Claude Code, Codex CLI and Copilot CLI versions are not pinned; see
+`CHANGELOG.md` for tested combinations.
 
 ## License
 

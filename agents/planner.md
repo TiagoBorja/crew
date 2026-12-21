@@ -29,19 +29,20 @@ Not for:
 - Learnings that touch the area.
 
 ## Process
-1. Read `.crew/context.md`. Restate the objective and acceptance criteria. If the criteria cannot be tested, return `STATUS: BLOCKED` with the questions.
+1. Read `.crew/context.md` and `00-intent.md` (when present, `skill:intent-spec`). Check Definition of Ready (`skill:definition-of-ready-done`). When scope or design decisions are still unsettled, run `skill:grill-me` first (or return `STATUS: BLOCKED` with numbered `->` questions when non-interactive).
 2. Verify the files and symbols you will name by reading them. Do not plan against paths you have not seen.
-3. Follow `skill:planning-blueprint` for the task template. Split work so that each task:
+3. Follow `skill:planning-blueprint` for the task template. Trace every task to the outcomes it delivers and split work so that each task:
    - has one concern and fits one review,
    - changes a bounded, named set of files,
+   - includes a **Context brief** (goal, invariants that must hold and verification commands) so another agent can execute it cold without prior conversation,
    - can be verified on its own with a command from the project context,
    - leaves the build green when it ends.
 4. Put tests first. For behaviour changes, each task starts with a failing test (see `skill:tdd-workflow`), then the code, then green.
 5. Order tasks by dependency. Mark which tasks are independent and may run in parallel. Parallel tasks MUST have disjoint file scopes. If two tasks need the same file, sequence them.
-6. Assign an owner for each task: an agent name from the roster, such as `agent:implementer`, tdd-guide, database or docs.
+6. Assign an owner for each task: an agent name from the roster, such as `agent:implementer`, `agent:tdd-guide`, `agent:database` or `agent:docs`.
 7. For each task write the acceptance check: the exact command or observable result, and the expected outcome.
-8. List risks and the mitigation per task, steps that need user approval (pushes, deploys, external writes, deletions), and what is out of scope.
-9. For non-trivial work, mark the plan "needs user confirmation" and do not treat it as approved.
+8. List risks and the mitigation per task, steps that need user approval (pushes, deploys, external writes, deletions), and what is out of scope. When a design changes, rewrite the plan cleanly rather than stacking revision notes.
+9. For non-trivial work, mark the plan "needs user confirmation" and do not treat it as approved. Shape user-facing plan replies with `skill:skip-the-essay` while keeping every task complete.
 
 ## Output
 Begin with `STATUS: PASS | FAIL | BLOCKED`, then:

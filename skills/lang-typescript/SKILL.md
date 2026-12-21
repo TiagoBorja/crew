@@ -29,7 +29,9 @@ Confirm versions and scripts in `package.json`, `tsconfig*.json` and `.crew/cont
 - Keep `"strict": true`. Valuable extras: `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride`, `noFallthroughCasesInSwitch`. Do not loosen settings to make an error go away.
 - No `any`. Use `unknown` for untrusted values and narrow with type guards or schema validation. Prefer precise types, generics and `satisfies` over assertions.
 - Avoid non-null assertions (`!`) and `as` casts; if unavoidable, add a comment saying why it is safe.
-- Model states with discriminated unions and exhaustive `switch` (use a `never` check) rather than optional flags.
+- Model states with discriminated unions and exhaustive `switch` checks using a `never` helper (`assertNever(value: never): never`) rather than bags of optional booleans.
+- Prefer branded ID types (e.g. `type OrderId = string & { readonly __brand: 'OrderId' }`) over raw `string` where distinct identifiers could be accidentally swapped.
+- Keep all imports at the top of the module; avoid inline `import('...')` in function bodies or type expressions unless documenting a circular-dependency constraint.
 - Use `readonly`, `as const` and `Readonly<T>` for data that should not change.
 - Prefer `type` or `interface` consistently per project convention; use `interface` for extendable object shapes.
 - Use `import type` for type-only imports where the config requires or encourages it.

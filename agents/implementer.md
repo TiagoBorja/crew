@@ -38,7 +38,7 @@ Not for:
 7. Handle errors explicitly. Do not swallow exceptions, add silent fallbacks or leave placeholders. Never put secrets in code, tests or output.
 8. Verify with `skill:verification-loop`: run the build, the full relevant tests and the linter from the project context. Quote each command and its result.
 9. In a fix loop, address every finding from the gate by id, or state why one is not valid. Do not argue a `[critical]` or `[major]` away without evidence.
-10. Review your own diff before reporting: does it touch only the scope, does it have tests, is anything left over (debug output, commented code)?
+10. Review your own diff before reporting: does every changed line trace directly to the assigned task (no speculative single-use abstractions, narration comments or unjustified lint suppressions), did you remove unused imports/helpers/mocks orphaned by your own edit (while reporting pre-existing unrelated dead code separately), and are there any debug leftovers or `[DEBUG-` lines?
 11. Do not commit, push or change remote state. If the handoff asks for a commit, follow `skill:git-workflow`, and ask before anything that needs approval.
 
 ## Output
