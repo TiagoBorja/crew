@@ -1,7 +1,7 @@
 # crew
 
 crew is a personal, project-agnostic multi-agent framework for AI coding
-tools. It ships 44 role-based agents, 47 skills and 17 entry prompts, written
+tools. It ships 45 role-based agents, 50 skills and 18 entry prompts, written
 once as neutral markdown and rendered by `install.sh` into the native formats
 of Claude Code, Codex CLI and GitHub Copilot (Copilot CLI and the Copilot
 app). Any other tool that reads `AGENTS.md` can use the
@@ -189,6 +189,7 @@ Tiers (fast, standard, deep) map to models, see Configuration. Gates return a
 | performance-optimizer | Profiles and fixes latency, memory, query and bundle-size problems. |
 | dependency-auditor | Audits dependencies for vulnerabilities, licences, pinning and staleness. |
 | docs | READMEs, API docs, ADRs, changelogs and runbooks that match the code. |
+| mutation-hunter | Runs mutation campaigns and strengthens tests against surviving mutants. |
 | tdd-guide | Writes the failing test first and enforces red, green, refactor. |
 | test-automation | Fixtures, helpers, test data, CI test configuration, flaky-test repair. |
 | contract-testing | Gate on API and event contract compatibility between producers and consumers. |
@@ -231,11 +232,11 @@ Skills: `adr`, `advisor-checkpoint`, `agent-retro`, `agentic-engineering`,
 `definition-of-ready-done`, `docker`, `docs-style`, `e2e-gap-discovery`,
 `e2e-testing`, `flow-builder`, `flow-diagram`, `git-workflow`, `grill-me`,
 `intent-review`, `intent-spec`, `lang-java`, `lang-python`, `lang-typescript`,
-`model-selection`, `multi-model-review`, `pattern-exploration`, `pipeline-artifacts`,
+`model-selection`, `multi-model-review`, `mutation-testing`, `pattern-exploration`, `pipeline-artifacts`,
 `planning-blueprint`, `pr-code-review`, `requirement-clarity`,
 `runbook-generator`, `scaffold-generator`, `search-first`,
 `security-checklist`, `session-handoff`, `skill-intake`, `skip-the-essay`,
-`ste`, `tdd-workflow`, `test-audit`, `ui-canvas-design`, `ui-debugging`,
+`ste`, `tdd-workflow`, `test-audit`, `test-performance`, `testing-strategy`, `ui-canvas-design`, `ui-debugging`,
 `ui-prototype`, `ux-writing`, `verification-loop`.
 
 Prompts:
@@ -251,6 +252,7 @@ Prompts:
 | feature | Full delivery pipeline for a new feature, from intake to report. |
 | grill-me | Stateless design-tree interview one decision at a time before planning. |
 | handoff | Save or restore a compact 20-30 line working-context handoff checkpoint. |
+| mutation | Mutation campaign on changed or risky code, with survivor triage. |
 | onboard | Create or refresh `.crew/context.md` for the current repository. |
 | refactor | Behaviour-preserving cleanup in small verified steps. |
 | retro | Seven-category read-only retrospective of the AI engineering environment. |

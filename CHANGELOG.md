@@ -3,6 +3,14 @@
 All notable changes to this project are recorded here.
 The format follows Keep a Changelog; versions follow semantic versioning.
 
+## [Unreleased]
+
+### Added
+- Testing intelligence: agent `mutation-hunter`, prompt `mutation` and skills `testing-strategy`, `mutation-testing` and `test-performance`.
+
+### Changed
+- `tdd-workflow`, `test-audit`, `tdd-guide`, `code-quality-reviewer`, `qa-functional` and `test-automation` point to the new testing skills.
+
 ## [0.2.0] - 2026-12-21
 
 ### Added
