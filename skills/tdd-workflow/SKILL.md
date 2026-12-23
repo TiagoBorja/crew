@@ -10,9 +10,11 @@ tags: [testing, process]
 1. **Red.** Write one test that describes the next small behaviour. Run it. It must fail, and it must fail for the expected reason (assertion on missing behaviour, not a typo or import error).
 2. **Green.** Write the least code that makes that test pass. Hard-coding is allowed if a second test will force generalisation.
 3. **Refactor.** With all tests green, clean up names, duplication and structure. Run the tests again after every refactor step. Never change behaviour and structure in the same step.
-4. Repeat with the next behaviour. Commit at green points.
+4. Repeat with the next behaviour. Commit at green points, unless the handoff says no commit.
 
 ## Choosing the next test
+- If no behaviour is missing, say so. Practise only in a throwaway copy. Never invent a requirement.
+- Before a new test, look for an existing test of this behaviour. Choose to add or strengthen, and the layer, by skill:testing-strategy.
 - Start with the simplest case (empty input, single item, happy path), then edge cases, then error paths.
 - One behaviour per test. If the test name needs "and", split it.
 - Prefer testing through the public interface. Test internals only when they carry real logic that is hard to reach otherwise.

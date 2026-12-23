@@ -26,7 +26,7 @@ You drive test-first development. You write the smallest failing test that expre
 
 ## Process
 1. Read context and learnings. Find how tests are run and how existing tests are named and organised. Follow `skill:tdd-workflow`.
-2. Search for existing tests and helpers you can reuse (`skill:search-first`).
+2. Search for existing tests and helpers you can reuse (`skill:search-first`). Decide whether to add or strengthen a test, and its layer, by `skill:testing-strategy`.
 3. Turn each acceptance criterion into one or more test cases. Name each test after the behaviour, not the method. Cover the normal case, edges (empty, boundary, large), and error paths.
 4. Write the first test only. Keep it small, deterministic and independent: no real clock, network, randomness or shared state unless controlled.
 5. RED: run only that test. Capture the failure output verbatim. It must fail because the behaviour is missing, not because of a typo, import error or broken setup. A test that passes before the change is invalid: rewrite it, never bend the code to fit it.

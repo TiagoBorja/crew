@@ -13,6 +13,16 @@ Adapted from [garrytan/gstack](https://github.com/garrytan/gstack) (`test-audit`
 - **Protect real coverage:** Every `DELETE` or `CONSOLIDATE` recommendation must state its coverage risk and confirm another higher-seam test covers the branch (or pair deletion with a stronger replacement).
 - **Boundaries:** Use `skill:tdd-workflow` when writing new tests, `skill:e2e-gap-discovery` for missing E2E coverage and `agent:refactor-cleaner` for unrelated production dead code.
 
+## Evidence ladder
+A candidate is a hypothesis until evidence supports it. For each removal, answer by skill:testing-strategy: **what meaningful regression could escape?**
+1. Static: same setup, inputs and assertions.
+2. Coverage overlap, per test. Necessary, not sufficient.
+3. Mutation (skill:mutation-testing): every mutant killed before is still killed without it. Ask the user before this measurement. Remove the test only in a throwaway worktree that is never copied back.
+4. Intent: contract, security, error-path and past-bug tests stay unless the behaviour is gone.
+5. User approval of the final removal. Remove in small batches and run the suite again.
+
+State the highest step each item reached. If no user is reachable, stop at static or coverage evidence. Per-test coverage is often not available: say so. In a large file, sample and say what you did not read. Merge cases into a parameterized test before you delete one.
+
 ## Five audit categories
 | Category | Signal | Typical action |
 |---|---|---|
@@ -31,10 +41,10 @@ Adapted from [garrytan/gstack](https://github.com/garrytan/gstack) (`test-audit`
 ```markdown
 ## Test audit report — <scope>
 
-| # | File:Line | Category | Why low value | Action | Coverage risk |
-|---|---|---|---|---|---|
-| 1 | `tests/orders.test.ts:42` | Tautological | Asserts stubbed mock return only | REWRITE | Medium — replace with service-seam check |
-| 2 | `tests/cart.test.ts:88` | Duplicate | Subsumed by `cart.test.ts:51` | CONSOLIDATE | Low — same branch covered |
+| # | File:Line | Category | Why low value | Action | Coverage risk | Evidence step |
+|---|---|---|---|---|---|---|
+| 1 | `tests/orders.test.ts:42` | Tautological | Asserts stubbed mock return only | REWRITE | Medium — replace with service-seam check | 1 static |
+| 2 | `tests/cart.test.ts:88` | Duplicate | Subsumed by `cart.test.ts:51` | CONSOLIDATE | Low — same branch covered | 2 coverage |
 
 ### Summary
 - Candidates: N (DELETE: X, CONSOLIDATE: Y, REWRITE: Z)
