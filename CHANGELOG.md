@@ -7,6 +7,9 @@ The format follows Keep a Changelog; versions follow semantic versioning.
 
 ### Added
 - Testing intelligence: agent `mutation-hunter`, prompt `mutation` and skills `testing-strategy`, `mutation-testing` and `test-performance`.
+- `mutant.sh` in `mutation-testing`: runs mutants in a disposable git worktree with a timeout, restore and dirty checks, and verifies that the original repository did not change.
+- Mutation tiers (Normal, Targeted, Deep) in `testing-strategy`.
+- Behaviour coverage map, E2E curation, redundancy check and removal workflow in `test-audit`.
 
 ### Changed
 - `tdd-workflow`, `test-audit`, `tdd-guide`, `code-quality-reviewer`, `qa-functional` and `test-automation` point to the new testing skills.

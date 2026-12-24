@@ -25,6 +25,17 @@ Use the lowest layer that can fail for the real reason.
 - Contract: a boundary whose two sides change or deploy apart.
 - End to end: few key user flows only.
 
+## Mutation tiers
+Choose the lowest tier that answers the question. skill:mutation-testing says how to run it.
+
+| Tier | When | What |
+|---|---|---|
+| Normal | Every change | TDD and the review rubric. No mutation |
+| Targeted | Changed or high-risk business logic: money, auth, validation, state | Mutate that logic only |
+| Deep | Only during an audit that the user asked for | Broad campaign on the audited scope |
+
+No mutation for trivial changes: docs, config text, renames, plain data.
+
 ## Review rubric
 Ask first: **what regression would this test detect?** No concrete answer means the test is not proof.
 1. The expected value comes from the requirement or a worked example, not from the code under test.
