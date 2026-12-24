@@ -297,7 +297,7 @@ then the run is BLOCKED.
 Sources are in `guardrails/` and installed as `~/.crew/guardrails.md`. They
 apply to every agent and override everything else:
 
-- approval: ask before push, deploy, release, deletion, production access, history rewrite, credential handling or external writes; approval covers one action;
+- approval: ask before push, deploy, release, deletion, production access, history rewrite, credential handling, external writes or a business rule change that you did not request; approval covers one action;
 - secrets: never print, log, commit or store secrets or personal data;
 - scope: do only what the handoff asks, report the rest;
 - honesty: never invent paths, flags, output or results; separate verified from assumed;

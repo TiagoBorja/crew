@@ -88,6 +88,7 @@ How to apply a tier:
 - **Isolated, any tool.** Run `crew run <agent> "<task>"` for a fresh non-interactive session, or pass a full handoff on stdin with `-`. Prefer this for gate agents so the review does not share the author's context. Map the exit code: 0 pass, 1 fail or `VERDICT: FAIL`, 3 blocked, 4 no STATUS line, 127 engine missing. Treat 4 as a failed stage and run it again once.
 
 ### Handling results
+- Give each parallel agent its own temporary folder. Put the commit under test in the gate inputs, and do not move that branch while the gate runs. If it moves, run the gate again on the new commit.
 - Read the first line of every reply. If there is no `STATUS:` line, treat the stage as failed.
 - `STATUS: BLOCKED` from any agent: stop, relay the needs to the user, wait.
 - A gate with `VERDICT: PASS` but a `[critical]` or `[major]` finding in its text is inconsistent. Send it back.

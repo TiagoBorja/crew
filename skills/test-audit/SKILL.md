@@ -23,6 +23,8 @@ A candidate is a hypothesis until evidence supports it. For each removal, answer
 
 State the highest step each item reached. If no user is reachable, stop at static or coverage evidence. Per-test coverage is often not available: say so. In a large file, sample and say what you did not read. Merge cases into a parameterized test before you delete one.
 
+Before you merge tests, list every input they cover (screens, routes, widths, roles). For each test layer or input that you remove, put in a defect and see the remaining tests fail. If they do not fail, state the loss. A check of CSS class names does not prove layout.
+
 ## Redundancy check
 Before `DELETE` or `CONSOLIDATE`, compare the candidate with the tests that remain:
 - Business contract: the same rule and expected outcome?

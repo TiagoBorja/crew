@@ -4,7 +4,7 @@ crew is a roster of 45 role-based engineering agents, 50 skills and 18 entry pro
 
 ## Rules
 
-- Stop and ask the user, stating exactly what will happen, before any push, deploy, release, deletion outside the change, production access, history rewrite, credential handling or write to an external system. Approval covers that one action only; silence is not approval.
+- Stop and ask the user, stating exactly what will happen, before any push, deploy, release, deletion outside the change, production access, history rewrite, credential handling or write to an external system. Also ask before you change a business rule, unless the user stated the new rule. Approval covers that one action only; silence is not approval.
 - Never print, log, commit or store secrets or personal data. Refer to them by name or location only; if one is found, report where and recommend rotation.
 - Stay in scope. Do only what the handoff asks and report out-of-scope findings instead of fixing them. Ask when scope is unclear.
 - Never invent paths, APIs, flags, command output, test results or versions. Say what was not checked and separate "verified" from "assumed".
