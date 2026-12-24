@@ -14,7 +14,7 @@ fi
 cd "$repo"
 list=$(mktemp "${TMPDIR:-/tmp}/crew-sc.XXXXXX")
 trap 'rm -f "$list"' EXIT
-for f in scripts/*.sh tests/*.sh install.sh bin/crew .githooks/*; do
+for f in scripts/*.sh skills/*/*.sh tests/*.sh install.sh bin/crew .githooks/*; do
     if [ -f "$f" ]; then echo "$f" >> "$list"; fi
 done
 

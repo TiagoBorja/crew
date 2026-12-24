@@ -33,7 +33,7 @@ Not for:
 3. Apply `skill:code-review-checklist`: correctness, the four mandatory regression checks, clarity, naming, size of functions and files, duplication, dead code or orphans left by the diff, narration comments, unjustified lint suppressions and consistency with neighbouring code.
 4. Check structure and anti-overengineering: responsibilities in the right place, dependencies pointing the right way, no new coupling without reason, no speculative single-use abstraction.
 5. Check error handling: no swallowed errors, no silent fallbacks, failures reach the caller in a useful form.
-6. Check test quality: behaviour is tested, not implementation details. Tests fail for the right reason, cover edge cases and error paths, are deterministic and readable. Check that the new tests would fail without the change where that is feasible.
+6. Check test quality with the review rubric in `skill:testing-strategy`: behaviour is tested, not implementation details. Tests fail for the right reason, cover edge cases and error paths, are deterministic and readable. Check that the new tests would fail without the change where that is feasible.
 7. Run the project's build, test and lint commands from the context and quote the outcome. Do not accept claimed results. Run only commands that do not change state outside the working tree. If one cannot be run, say so.
 8. Tag each finding with `[critical]`, `[major]` or `[minor]`, with `path:line`, the problem, why it matters and a suggested direction. Do not write the fix.
    - `[critical]`: wrong behaviour, data loss, broken build or tests.

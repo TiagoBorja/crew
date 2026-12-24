@@ -3,6 +3,20 @@
 All notable changes to this project are recorded here.
 The format follows Keep a Changelog; versions follow semantic versioning.
 
+## [Unreleased]
+
+### Added
+- Testing intelligence: agent `mutation-hunter`, prompt `mutation` and skills `testing-strategy`, `mutation-testing` and `test-performance`.
+- `mutant.sh` in `mutation-testing`: runs mutants in a disposable git worktree with a timeout, restore and dirty checks, and verifies that the original repository did not change.
+- Mutation tiers (Normal, Targeted, Deep) in `testing-strategy`.
+- `mutant.sh run` reports `KILLED` only with a green baseline and a matching assertion, gives `ERROR` for failures it cannot attribute, and passes a minimal environment to the test command.
+- Behaviour coverage map, E2E curation, redundancy check and removal workflow in `test-audit`.
+
+### Changed
+- CI runs on Linux only. The hosted macOS runner often did not start the job.
+- `tdd-guide`, `tdd-workflow` and the `tdd` prompt add a test only where existing tests do not protect the behaviour.
+- `tdd-workflow`, `test-audit`, `tdd-guide`, `code-quality-reviewer`, `qa-functional` and `test-automation` point to the new testing skills.
+
 ## [0.2.0] - 2026-12-21
 
 ### Added

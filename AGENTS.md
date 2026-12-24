@@ -1,6 +1,6 @@
 # crew
 
-crew is a roster of 44 role-based engineering agents, 47 skills and 17 entry prompts that work the same way in Claude Code, Codex and GitHub Copilot. The agents split work into stages (clarity/intent, analyse, plan, implement, review gates, docs, report) and hand tasks to each other with a fixed handoff block. The guardrails in `guardrails/` (installed as `~/.crew/guardrails.md`) apply to every agent and override everything else in this file.
+crew is a roster of 45 role-based engineering agents, 50 skills and 18 entry prompts that work the same way in Claude Code, Codex and GitHub Copilot. The agents split work into stages (clarity/intent, analyse, plan, implement, review gates, docs, report) and hand tasks to each other with a fixed handoff block. The guardrails in `guardrails/` (installed as `~/.crew/guardrails.md`) apply to every agent and override everything else in this file.
 
 ## Rules
 
@@ -46,6 +46,7 @@ Tier is fast, standard or deep. Gate agents return a `VERDICT`. Agents marked `n
 | performance-optimizer | deep | no | Something is too slow or too large and the cause must be found by profiling. |
 | dependency-auditor | standard | no | Third-party packages are added, updated or reviewed for vulnerabilities, licences and staleness. |
 | docs | fast | no | A change is user-visible or documentation is missing or stale. |
+| mutation-hunter | standard | no | Tests must be proven to detect regressions. |
 | tdd-guide | standard | no | Starting a feature or fix and the failing test must come first. |
 | test-automation | standard | no | Tests are slow, flaky or lack shared fixtures, helpers or CI test configuration. |
 | contract-testing | standard | yes | A schema, endpoint, message format or error model changed and compatibility must be checked. |
@@ -101,6 +102,7 @@ Tier is fast, standard or deep. Gate agents return a `VERDICT`. Agents marked `n
 | lang-typescript | Strict typing, exhaustive unions, branded IDs, tooling and testing for TypeScript. |
 | model-selection | Model-agnostic tier rubric (`fast`, `standard`, `deep`), escalation and config mapping. |
 | multi-model-review | Parallel multi-model sub-reviewers, aggregation tags and single-model validation. |
+| mutation-testing | Mutation campaign and survivor triage. |
 | pattern-exploration | Conversation-first exploration of 2-3 distinct interaction patterns and trade-offs. |
 | pipeline-artifacts | Local gitignored session artifacts, stage log (`agent-log.jsonl`) and learning protocol. |
 | planning-blueprint | Ordered task template with context briefs, invariants, scopes and acceptance checks. |
@@ -116,13 +118,15 @@ Tier is fast, standard or deep. Gate agents return a `VERDICT`. Agents marked `n
 | ste | House rules for Simplified Technical English: short, plain, one-meaning text. |
 | tdd-workflow | Red-green-refactor loop, seam confirmation, test anti-patterns and what counts as proof. |
 | test-audit | Report-only 5-category audit to spot tautological, mock-heavy or duplicate tests. |
+| test-performance | Faster tests, same protection. |
+| testing-strategy | Which tests to keep, their layer and review rubric. |
 | ui-canvas-design | Design screens/mockups (Exploration or Direct mode) with 11 visual craft principles. |
 | ui-debugging | Live Playwright UI debugging: UI-first, a11y snapshots, read-only discipline, disposable data. |
 | ui-prototype | Clickable disposable prototypes inside the real frontend app via isolated local worktrees. |
 | ux-writing | Style guide for user-visible UI copy: case, punctuation, errors, empty states, confirmations. |
 | verification-loop | Ordered build, test, lint and run sequence to finish before reporting PASS. |
 
-Entry prompts: `advisor`, `arch-review`, `bugfix`, `clarity`, `design`, `diagnose`, `feature`, `grill-me`, `handoff`, `onboard`, `refactor`, `retro`, `review`, `review-learnings`, `skill-intake`, `tdd`, `test-audit`. Claude Code exposes them as `/crew:<name>`; Codex installs them as prompts; Copilot installs them as skills named `crew-<name>`.
+Entry prompts: `advisor`, `arch-review`, `bugfix`, `clarity`, `design`, `diagnose`, `feature`, `grill-me`, `handoff`, `mutation`, `onboard`, `refactor`, `retro`, `review`, `review-learnings`, `skill-intake`, `tdd`, `test-audit`. Claude Code exposes them as `/crew:<name>`; Codex installs them as prompts; Copilot installs them as skills named `crew-<name>`.
 
 ## Paths
 

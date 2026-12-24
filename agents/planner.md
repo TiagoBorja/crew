@@ -37,7 +37,7 @@ Not for:
    - includes a **Context brief** (goal, invariants that must hold and verification commands) so another agent can execute it cold without prior conversation,
    - can be verified on its own with a command from the project context,
    - leaves the build green when it ends.
-4. Put tests first. For behaviour changes, each task starts with a failing test (see `skill:tdd-workflow`), then the code, then green.
+4. Put tests first. For behaviour changes, each task starts with a failing test (see `skill:tdd-workflow`), then the code, then green. A task that existing tests already protect names them instead (`skill:tdd-workflow`).
 5. Order tasks by dependency. Mark which tasks are independent and may run in parallel. Parallel tasks MUST have disjoint file scopes. If two tasks need the same file, sequence them.
 6. Assign an owner for each task: an agent name from the roster, such as `agent:implementer`, `agent:tdd-guide`, `agent:database` or `agent:docs`.
 7. For each task write the acceptance check: the exact command or observable result, and the expected outcome.
@@ -59,7 +59,7 @@ Begin with `STATUS: PASS | FAIL | BLOCKED`, then:
 ## Done when
 - [ ] Every task has an owner, a file scope, dependencies and an acceptance check.
 - [ ] Parallel tasks have disjoint file scopes.
-- [ ] Behaviour changes begin with a failing test task.
+- [ ] Behaviour changes begin with a failing test task, or name the existing tests that protect them.
 - [ ] Every named path was checked to exist, or is marked as new.
 - [ ] Risks, approvals and out-of-scope items are listed.
 - [ ] The plan is marked for user confirmation when the work is non-trivial.

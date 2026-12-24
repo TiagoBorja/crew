@@ -67,7 +67,7 @@ verification:
 2. Ask the user to answer or accept every `OPEN QUESTION:` and `ASSUMPTION:` before implementation. Record answers as `DECISION:` and advance `status: validated`.
 3. Consumers:
    - `agent:planner` traces every unit to at least one outcome.
-   - `agent:tdd-guide` writes at least one failing test per outcome and resolved edge case (never guesses an open question).
+   - `agent:tdd-guide` maps each outcome and resolved edge case to a test that protects it, and writes a failing test only where protection is missing (never guesses an open question).
    - `agent:qa-functional` and `agent:ac-checker` verify every outcome and verification item with evidence.
    - `agent:code-reviewer` and `agent:code-quality-reviewer` run `skill:intent-review` to catch out-of-scope edits and contradicted decisions.
 4. Set `status: verified` only after all gates return `VERDICT: PASS`.

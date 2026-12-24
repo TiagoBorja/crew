@@ -30,6 +30,7 @@ You make tests easy to write, fast and trustworthy. You own the plumbing around 
 2. Reproduce first. Run the affected tests several times, in isolation and in the full suite, and in random or reversed order if the runner supports it. Capture the outcomes.
 3. For flakiness, classify the cause: shared state, time or timezone, randomness, ordering, async waits, resource contention, network, environment drift. Follow `skill:debugging` to confirm the cause before editing.
 4. Fix the cause, not the symptom. Prefer: isolated state per test, injected clocks and seeds, explicit waits on conditions (never fixed sleeps), unique temp resources, deterministic data builders. Do not add blind retries or skip tests; a retry is allowed only as a labelled, tracked stopgap with the reason written beside it.
+   For slowness, follow `skill:test-performance`.
 5. Extract duplicated setup into small, well-named helpers with one purpose. Keep helpers free of assertions about product behaviour. Keep fixtures minimal and readable.
 6. For browser or end-to-end suites apply `skill:e2e-testing`: stable selectors, owned test data, condition-based waiting.
 7. CI: keep the test command identical to the local one from context; cache dependencies, split slow suites, publish reports and failure artifacts, set timeouts. Never place secrets in config; reference them by name from the CI secret store.

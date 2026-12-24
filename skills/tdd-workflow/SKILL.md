@@ -10,10 +10,12 @@ tags: [testing, process]
 1. **Red.** Write one test that describes the next small behaviour. Run it. It must fail, and it must fail for the expected reason (assertion on missing behaviour, not a typo or import error).
 2. **Green.** Write the least code that makes that test pass. Hard-coding is allowed if a second test will force generalisation.
 3. **Refactor.** With all tests green, clean up names, duplication and structure. Run the tests again after every refactor step. Never change behaviour and structure in the same step.
-4. Repeat with the next behaviour. Commit at green points.
+4. Repeat with the next behaviour. Commit at green points, unless the handoff says no commit.
 
 ## Choosing the next test
-- Start with the simplest case (empty input, single item, happy path), then edge cases, then error paths.
+- If no behaviour is missing, say so. Practise only in a throwaway copy. Never invent a requirement.
+- Before a new test, look for an existing test of this behaviour. If it gives enough protection, add no test. Otherwise strengthen or add, and choose the layer, by skill:testing-strategy.
+- Start with the simplest case. Add boundary and error cases only where the risk justifies them; there is no quota.
 - One behaviour per test. If the test name needs "and", split it.
 - Prefer testing through the public interface. Test internals only when they carry real logic that is hard to reach otherwise.
 - For a defect: first write a test that reproduces it and fails. Only then fix.
@@ -31,6 +33,8 @@ Name tests after behaviour, not methods. A reader should learn the rule from the
 - Use fixtures and builders for setup; keep the data that matters to the assertion visible in the test itself.
 
 ## What counts as proof
+When existing tests already protect the behaviour, name them; no new test is needed.
+
 A change is proven only when all of these hold:
 - A test failed before the change and passes after it (you saw both outcomes).
 - The test would fail if the behaviour were removed or broken (check by briefly reverting or mutating the code when in doubt).
