@@ -17,6 +17,9 @@ The format follows Keep a Changelog; versions follow semantic versioning.
 - `tdd-guide`, `tdd-workflow` and the `tdd` prompt add a test only where existing tests do not protect the behaviour.
 - `tdd-workflow`, `test-audit`, `tdd-guide`, `code-quality-reviewer`, `qa-functional` and `test-automation` point to the new testing skills.
 - `e2e-testing` says which E2E tests are worth keeping, how to move or remove one safely and how to keep mocks true to the backend.
+- The approval guardrail covers changes to business rules. `code-quality-reviewer` reports a behaviour change that the user did not approve.
+- `testing-strategy` keeps one test of a production component that test configuration replaces. `test-audit` keeps every covered input when you merge tests.
+- `orchestrator` gives each parallel agent its own temporary folder and keeps the branch under test still while a gate runs.
 
 ## [0.2.0] - 2026-12-21
 

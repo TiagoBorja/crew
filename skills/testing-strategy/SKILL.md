@@ -25,6 +25,8 @@ Use the lowest layer that can fail for the real reason.
 - Contract: a boundary whose two sides change or deploy apart.
 - End to end: few key user flows only.
 
+When test-only configuration replaces a production component (for example a cheap password hash), keep one test of the real production component.
+
 ## Mutation tiers
 Choose the lowest tier that answers the question. skill:mutation-testing says how to run it.
 

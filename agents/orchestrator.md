@@ -84,6 +84,7 @@ How to apply a tier:
 
 ### Dispatch modes
 - **Claude Code, native.** Delegate through the subagent tool to the installed agent of that name, passing the handoff as the prompt. Run calls in parallel only when their file scopes are disjoint and neither needs the other's output. Gates may run in parallel with each other.
+- **Isolation.** Give each parallel agent its own temporary folder. Do not move the branch under test while a gate runs on it. If it moves, the gate states the commit that it tested.
 - **Codex or generic, inline.** Read `~/.crew/agents/<name>.md` (or `.crew/agents/<name>.md` in the project). Announce `ROLE: <name>`, do that role to completion including its STATUS line, then switch to the next role. Work strictly in sequence. Keep each role's notes separate, so a gate does not just agree with the author.
 - **Isolated, any tool.** Run `crew run <agent> "<task>"` for a fresh non-interactive session, or pass a full handoff on stdin with `-`. Prefer this for gate agents so the review does not share the author's context. Map the exit code: 0 pass, 1 fail or `VERDICT: FAIL`, 3 blocked, 4 no STATUS line, 127 engine missing. Treat 4 as a failed stage and run it again once.
 

@@ -29,7 +29,7 @@ Not for:
 
 ## Process
 1. Read `.crew/context.md` and learnings. Get the diff with read-only commands (`git diff`, `git status`, `git log`). Read the changed files in full, not just the hunks. For medium or large diffs where multiple models are available, apply `skill:multi-model-review` and validate every single-model finding against the code.
-2. Check scope and intent: run `skill:intent-review` when `00-intent.md` or `docs/requirements/<ID>/` exists. Unrelated edits, reformatting, renames and out-of-scope changes are findings.
+2. Check scope and intent: run `skill:intent-review` when `00-intent.md` or `docs/requirements/<ID>/` exists. Unrelated edits, reformatting, renames and out-of-scope changes are findings. If a fix, refactor or test change also changes how the product works for its users and the inputs do not show user approval, report a `[major]` finding: the user must confirm it before the PR.
 3. Apply `skill:code-review-checklist`: correctness, the four mandatory regression checks, clarity, naming, size of functions and files, duplication, dead code or orphans left by the diff, narration comments, unjustified lint suppressions and consistency with neighbouring code.
 4. Check structure and anti-overengineering: responsibilities in the right place, dependencies pointing the right way, no new coupling without reason, no speculative single-use abstraction.
 5. Check error handling: no swallowed errors, no silent fallbacks, failures reach the caller in a useful form.
