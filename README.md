@@ -316,7 +316,7 @@ git config core.hooksPath .githooks   # once per clone
 
 The pre-commit hook runs the term scan on staged changes and the linter;
 the commit-msg hook scans the message. CI (`.github/workflows/ci.yml`) runs lint,
-check-terms, tests and shellcheck (when installed) on Linux and macOS.
+check-terms, tests and shellcheck (when installed) on Linux.
 `tests/smoke.sh` runs a real `crew run` and only runs with `CREW_SMOKE=1` and
 `claude`, `codex` or `copilot` on `PATH`.
 
@@ -337,7 +337,7 @@ are reported and kept. `config`, `learnings.md` and `context.md` are yours.
 
 ## Supported versions
 
-Version 0.2.0. The installer targets macOS and Linux (CI runs both) with POSIX
+Version 0.2.0. The installer targets macOS and Linux (CI runs Linux only) with POSIX
 `sh` and `awk`. Claude Code, Codex CLI and Copilot CLI versions are not pinned; see
 `CHANGELOG.md` for tested combinations.
 

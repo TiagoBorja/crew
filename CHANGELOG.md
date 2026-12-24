@@ -13,6 +13,7 @@ The format follows Keep a Changelog; versions follow semantic versioning.
 - Behaviour coverage map, E2E curation, redundancy check and removal workflow in `test-audit`.
 
 ### Changed
+- CI runs on Linux only. The hosted macOS runner often did not start the job.
 - `tdd-guide`, `tdd-workflow` and the `tdd` prompt add a test only where existing tests do not protect the behaviour.
 - `tdd-workflow`, `test-audit`, `tdd-guide`, `code-quality-reviewer`, `qa-functional` and `test-automation` point to the new testing skills.
 
