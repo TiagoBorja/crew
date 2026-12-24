@@ -7,8 +7,16 @@ tags: [testing, e2e]
 # End-to-end testing
 
 ## Scope
-- E2E tests cover a few critical user journeys end to end (sign in, core purchase or creation flow, key integrations). Everything else belongs in faster unit and integration tests.
+- A good E2E test protects a meaningful user journey (sign in, core purchase or creation flow), business-critical behaviour or an integration boundary that a lower level cannot verify well. Everything else belongs in faster tests (skill:testing-strategy).
+- A new E2E test meets this bar, ends at the business outcome and fails when you put the defect in.
 - Each test is one journey with one clear outcome. Keep them short and independent.
+- Prefer a small, reliable suite. Do not optimize for count, time or coverage at the cost of protection.
+
+## Move or remove
+Follow skill:test-audit. Also:
+- Similar names or steps do not prove redundancy. A unit test of the same rule is not enough reason to remove an E2E test.
+- Before you move or remove an E2E test, open the replacement and confirm the same user action and outcome. If there is none, write it first and see it fail with the defect.
+- Put layout checks (overflow, headings, design tokens) in one browser test that visits the widths or routes and names each failure. A DOM simulator such as jsdom has no layout.
 
 ## Selectors
 - Prefer, in order: accessible role and name, label text, dedicated test attributes (for example `data-testid`), then stable semantic attributes.
@@ -24,6 +32,8 @@ tags: [testing, e2e]
 
 ## Test data
 - Each test creates the data it needs (through an API or seed helper) and does not depend on data left by other tests or on a shared mutable account.
+- A mock uses the status and error code that the real backend sends. A wrong one can hide a defect.
+- When two mocks describe the same state in one test, change them together.
 - Use unique identifiers per run (timestamp or random suffix) to avoid collisions in parallel runs.
 - Clean up after, or run against disposable environments reset between runs.
 - Use dedicated test accounts and fake data. Never use real personal data or production credentials; load credentials from the environment.

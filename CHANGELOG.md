@@ -16,6 +16,7 @@ The format follows Keep a Changelog; versions follow semantic versioning.
 - CI runs on Linux only. The hosted macOS runner often did not start the job.
 - `tdd-guide`, `tdd-workflow` and the `tdd` prompt add a test only where existing tests do not protect the behaviour.
 - `tdd-workflow`, `test-audit`, `tdd-guide`, `code-quality-reviewer`, `qa-functional` and `test-automation` point to the new testing skills.
+- `e2e-testing` says which E2E tests are worth keeping, how to move or remove one safely and how to keep mocks true to the backend.
 
 ## [0.2.0] - 2026-12-21
 
