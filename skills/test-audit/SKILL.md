@@ -57,7 +57,7 @@ Recommend removal only when field 5 is empty and fields 1 to 4 give the evidence
 4. Propose removal or consolidation in the report.
 5. Get explicit user approval.
 6. Run the reduced suite. Delete in the disposable worktree and `accept` the deleted or changed files (`mutant.sh` does not delete tests itself).
-7. Run the same mutants again and compare mutant by mutant. If any kill is lost, keep that test: `cleanup`, `setup` again and remove only the others.
+7. Run the same mutants again and compare mutant by mutant. `MUTANT_ASSERT` must also match the failure lines of the remaining tests, not only those of the removed test. Only `KILLED` before and `KILLED` after keeps a kill, and you confirm each one in the output. An `ERROR` in the comparison blocks the removal until it is resolved. If any kill is lost, keep that test: `cleanup`, `setup` again and remove only the others.
 8. Get an independent review from `agent:code-quality-reviewer`.
 
 Export and apply a removal only after step 5, when step 7 lost no kill. A removal made only to measure is never exported.

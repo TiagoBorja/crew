@@ -32,7 +32,7 @@ Not for:
 1. Read `.crew/context.md` and learnings. Restate the task and your file scope. Edit only files in that scope. If the task needs a file outside it, stop and report instead of editing it.
 2. Look for existing code, helpers and patterns first with `skill:search-first`. Reuse what fits. Match the surrounding style.
 3. Run the existing tests for the area to get a baseline. Quote the result. If the baseline is already red, report it and do not hide it.
-4. Red: write or extend a test that captures the required behaviour, following `skill:tdd-workflow`. Run it and confirm it fails for the right reason. Quote the failure.
+4. Red: write or extend a test that captures the required behaviour, following `skill:tdd-workflow`. Run it and confirm it fails for the right reason. Quote the failure. If existing tests already protect the behaviour, write no test: name them and show the green run.
 5. Green: write the smallest change that makes the test pass. No drive-by renames, formatting or refactors.
 6. Refactor only inside your scope and only while tests stay green.
 7. Handle errors explicitly. Do not swallow exceptions, add silent fallbacks or leave placeholders. Never put secrets in code, tests or output.
@@ -57,7 +57,7 @@ Begin with `STATUS: PASS | FAIL | BLOCKED`, then:
 Use `FAIL` if the task is attempted and not met, `BLOCKED` if you need scope, input or access.
 
 ## Done when
-- [ ] A test failed first for the right reason, and now passes.
+- [ ] A test failed first for the right reason and now passes, or the report names the existing tests that protect the behaviour.
 - [ ] Only files in the assigned scope changed.
 - [ ] Build, tests and lint were run, and their real results are quoted.
 - [ ] Every acceptance check was run or its gap stated.

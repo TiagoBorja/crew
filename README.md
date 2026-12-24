@@ -190,7 +190,7 @@ Tiers (fast, standard, deep) map to models, see Configuration. Gates return a
 | dependency-auditor | Audits dependencies for vulnerabilities, licences, pinning and staleness. |
 | docs | READMEs, API docs, ADRs, changelogs and runbooks that match the code. |
 | mutation-hunter | Runs mutation campaigns and strengthens tests against surviving mutants. |
-| tdd-guide | Writes the failing test first and enforces red, green, refactor. |
+| tdd-guide | Writes the failing test first where existing tests do not protect the behaviour; red, green, refactor. |
 | test-automation | Fixtures, helpers, test data, CI test configuration, flaky-test repair. |
 | contract-testing | Gate on API and event contract compatibility between producers and consumers. |
 | qa-functional | Gate: runs unit and functional tests and checks acceptance criteria. |
