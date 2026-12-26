@@ -11,6 +11,7 @@ The format follows Keep a Changelog; versions follow semantic versioning.
 - Mutation tiers (Normal, Targeted, Deep) in `testing-strategy`.
 - `mutant.sh run` reports `KILLED` only with a green baseline and a matching assertion, gives `ERROR` for failures it cannot attribute, and passes a minimal environment to the test command.
 - Behaviour coverage map, E2E curation, redundancy check and removal workflow in `test-audit`.
+- Prompt `legal-check`: 20-point legal, privacy, consumer and accessibility audit of a public site. It is read-only until the user approves the fixes.
 
 ### Changed
 - CI runs on Linux only. The hosted macOS runner often did not start the job.
