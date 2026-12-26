@@ -1,7 +1,7 @@
 # crew
 
 crew is a personal, project-agnostic multi-agent framework for AI coding
-tools. It ships 45 role-based agents, 50 skills and 18 entry prompts, written
+tools. It ships 45 role-based agents, 50 skills and 19 entry prompts, written
 once as neutral markdown and rendered by `install.sh` into the native formats
 of Claude Code, Codex CLI and GitHub Copilot (Copilot CLI and the Copilot
 app). Any other tool that reads `AGENTS.md` can use the
@@ -252,6 +252,7 @@ Prompts:
 | feature | Full delivery pipeline for a new feature, from intake to report. |
 | grill-me | Stateless design-tree interview one decision at a time before planning. |
 | handoff | Save or restore a compact 20-30 line working-context handoff checkpoint. |
+| legal-check | Audit a public site for legal, privacy, consumer and accessibility gaps, then fix the approved ones. |
 | mutation | Mutation campaign on changed or risky code, with survivor triage. |
 | onboard | Create or refresh `.crew/context.md` for the current repository. |
 | refactor | Behaviour-preserving cleanup in small verified steps. |

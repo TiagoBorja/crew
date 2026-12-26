@@ -1,6 +1,6 @@
 # crew
 
-crew is a roster of 45 role-based engineering agents, 50 skills and 18 entry prompts that work the same way in Claude Code, Codex and GitHub Copilot. The agents split work into stages (clarity/intent, analyse, plan, implement, review gates, docs, report) and hand tasks to each other with a fixed handoff block. The guardrails in `guardrails/` (installed as `~/.crew/guardrails.md`) apply to every agent and override everything else in this file.
+crew is a roster of 45 role-based engineering agents, 50 skills and 19 entry prompts that work the same way in Claude Code, Codex and GitHub Copilot. The agents split work into stages (clarity/intent, analyse, plan, implement, review gates, docs, report) and hand tasks to each other with a fixed handoff block. The guardrails in `guardrails/` (installed as `~/.crew/guardrails.md`) apply to every agent and override everything else in this file.
 
 ## Rules
 
@@ -126,7 +126,7 @@ Tier is fast, standard or deep. Gate agents return a `VERDICT`. Agents marked `n
 | ux-writing | Style guide for user-visible UI copy: case, punctuation, errors, empty states, confirmations. |
 | verification-loop | Ordered build, test, lint and run sequence to finish before reporting PASS. |
 
-Entry prompts: `advisor`, `arch-review`, `bugfix`, `clarity`, `design`, `diagnose`, `feature`, `grill-me`, `handoff`, `mutation`, `onboard`, `refactor`, `retro`, `review`, `review-learnings`, `skill-intake`, `tdd`, `test-audit`. Claude Code exposes them as `/crew:<name>`; Codex installs them as prompts; Copilot installs them as skills named `crew-<name>`.
+Entry prompts: `advisor`, `arch-review`, `bugfix`, `clarity`, `design`, `diagnose`, `feature`, `grill-me`, `handoff`, `legal-check`, `mutation`, `onboard`, `refactor`, `retro`, `review`, `review-learnings`, `skill-intake`, `tdd`, `test-audit`. Claude Code exposes them as `/crew:<name>`; Codex installs them as prompts; Copilot installs them as skills named `crew-<name>`.
 
 ## Paths
 
