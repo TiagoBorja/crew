@@ -6,12 +6,12 @@ tags: [orchestration, cost, routing]
 
 # Model-agnostic tier selection
 
-Crew separates **task difficulty** (`fast`, `standard`, `deep`) from specific harnesses and model names. Every engine maps tiers in `~/.crew/config` (`CLAUDE_MODEL_*`, `CODEX_MODEL_*` + `CODEX_EFFORT_*`, `COPILOT_MODEL_*`), and optional `RUN_ENGINE_FAST`, `RUN_ENGINE_STANDARD` and `RUN_ENGINE_DEEP` let one session mix harnesses per tier automatically (for example sending `deep` work to one harness, `standard` work to another, and `fast` work to the cheapest option). Run `crew explain <agent>` to see the effective engine and model resolved for any agent.
+Crew separates **task difficulty** (`fast`, `standard`, `deep`) from specific harnesses and model names. Every engine maps tiers in `~/.crew/config` (`CLAUDE_MODEL_*`, `CODEX_MODEL_*` + `CODEX_EFFORT_*`, `COPILOT_MODEL_*`, `AGY_RUN_MODEL_*`), and optional `RUN_ENGINE_FAST`, `RUN_ENGINE_STANDARD` and `RUN_ENGINE_DEEP` let one session mix harnesses per tier automatically (for example sending `deep` work to one harness, `standard` work to another, and `fast` work to the cheapest option). Run `crew explain <agent>` to see the effective engine and model resolved for any agent.
 
 ## Cross-harness resolution order
 For `crew run <agent>`:
 1. **Engine:** `--engine` CLI flag -> `engine:` line in the HANDOFF -> `RUN_ENGINE_<TIER>` in `~/.crew/config` -> `RUN_ENGINE`.
-2. **Model:** `--model` CLI flag -> `model:` line in the HANDOFF -> `<ENGINE>_MODEL_<TIER>` in `~/.crew/config`.
+2. **Model:** `--model` CLI flag -> `model:` line in the HANDOFF -> `<ENGINE>_MODEL_<TIER>` in `~/.crew/config` (`AGY_RUN_MODEL_<TIER>` for `agy`, because `AGY_MODEL_<TIER>` is only for its agent files).
 
 ## Tier rubric
 | Tier | Task profile | Typical work |

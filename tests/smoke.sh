@@ -1,6 +1,6 @@
 #!/bin/sh
 # Optional smoke test: one real "crew run session-reporter" per available engine.
-# Runs only with CREW_SMOKE=1 and claude and/or codex on PATH. It renders the
+# Runs only with CREW_SMOKE=1 and claude, codex and/or agy on PATH. It renders the
 # real source into a temp HOME (your real home is only read, never written) and
 # points bin/crew at it through CREW_HOME. It uses your normal engine login.
 # Codex needs the crew-* profiles in your own ~/.codex/config.toml
@@ -15,8 +15,8 @@ if [ "${CREW_SMOKE:-0}" != 1 ]; then
     echo "1..1"
     exit 0
 fi
-if ! command -v claude >/dev/null 2>&1 && ! command -v codex >/dev/null 2>&1; then
-    echo "ok 1 - smoke # SKIP neither claude nor codex on PATH"
+if ! command -v claude >/dev/null 2>&1 && ! command -v codex >/dev/null 2>&1 && ! command -v agy >/dev/null 2>&1; then
+    echo "ok 1 - smoke # SKIP no claude, codex or agy on PATH"
     echo "1..1"
     exit 0
 fi
@@ -29,7 +29,7 @@ HOME=$W/home sh "$repo/install.sh" --global > "$W/install.out" 2>&1 || { cat "$W
 
 n=0
 failed=0
-for engine in claude codex; do
+for engine in claude codex agy; do
     n=$((n + 1))
     if ! command -v "$engine" >/dev/null 2>&1; then
         echo "ok $n - $engine # SKIP not on PATH"

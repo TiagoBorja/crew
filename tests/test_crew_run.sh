@@ -205,6 +205,86 @@ check "unknown run option: exit 2" test "$rc" = 2
 run help
 check "help: exit 0" test "$rc" = 0 -a -s "$W/out"
 
+# ---- agy engine -------------------------------------------------------------
+
+cat > "$W/stubs/agy" <<'EOF'
+#!/bin/sh
+printf '%s\n' "$@" > "$STUB_LOG.args"
+cat > "$STUB_LOG.stdin"
+cat "$STUB_OUT"
+EOF
+chmod +x "$W/stubs/agy"
+ag=$HOME/.crew/agents
+sed -e 's/^name: beta-gate$/name: no-shell/' -e 's/^capabilities:.*/capabilities: [read, search]/' "$ag/beta-gate.md" > "$ag/no-shell.md"
+sed 's/^capabilities:.*/capabilities: [read, search, edit, shell]/' "$ag/alpha-worker.md" > "$ag/full-worker.md"
+sed -e 's/^name:.*/name: ro-worker/' -e 's/^reads_only:.*/reads_only: true/' "$ag/full-worker.md" > "$ag/ro-worker.md"
+rm -f "$STUB_LOG.args"
+
+run run ro-worker "x" --engine agy --dry-run
+check "agy dry-run: reads_only denies writes even with the edit capability" grep -qxF 'command: agy --mode auto --settings {"permissions":{"deny":["write_file(*)"]}} -p <prompt>' "$W/out"
+run run no-shell "review" --engine agy --dry-run
+check "agy dry-run: read-only gate without shell gets both deny rules" grep -qxF 'command: agy --mode auto --settings {"permissions":{"deny":["write_file(*)","command(*)"]}} -p <prompt>' "$W/out"
+check "agy dry-run: default model" grep -qxF 'model: (agy default)' "$W/out"
+check "agy dry-run did not start the engine" test ! -e "$STUB_LOG.args"
+run run full-worker "work" --engine agy --dry-run
+check "agy dry-run: edit and shell, no --settings" grep -qxF 'command: agy --mode auto -p <prompt>' "$W/out"
+
+printf '%s\n' AGY_RUN_MODEL_FAST=slug-f AGY_RUN_MODEL_STANDARD=slug-s AGY_RUN_MODEL_DEEP=slug-d \
+    AGY_MODEL_FAST=flash AGY_MODEL_STANDARD=pro AGY_MODEL_DEEP=pro > "$HOME/.crew/config"
+for p in fast:slug-f standard:slug-s deep:slug-d; do
+    run run full-worker "work" --engine agy --tier "${p%:*}" --dry-run
+    check "agy: run model for tier ${p%:*}" grep -qxF "command: agy --mode auto --model ${p#*:} -p <prompt>" "$W/out"
+done
+run run full-worker "work" --engine agy --model cli-slug --dry-run
+check "agy: --model wins over the config" has "$W/out" '^model: cli-slug$'
+printf 'AGY_MODEL_FAST=flash\nRUN_ENGINE=agy\n' > "$HOME/.crew/config"
+run run full-worker "work" --dry-run
+check "agy: RUN_ENGINE=agy" has "$W/out" '^engine: agy$'
+check "agy: AGY_MODEL_* never reaches --model" grep -qxF 'command: agy --mode auto -p <prompt>' "$W/out"
+printf 'RUN_ENGINE_FAST=agy\n' > "$HOME/.crew/config"
+run run full-worker "work" --dry-run
+check "agy: per-tier RUN_ENGINE_FAST" has "$W/out" '^engine: agy$'
+printf 'AGY_RUN_MODEL_FAST=slug-f\nAGY_MODEL_FAST=flash\nRUN_ENGINE=agy\n' > "$HOME/.crew/config"
+run explain full-worker
+check "agy explain: effective run model" grep -qxF 'effective: agy / slug-f' "$W/out"
+check "agy explain: separate agent file tier" grep -qxF '  agy:     slug-f (crew run; agent file tier: flash)' "$W/out"
+rm "$HOME/.crew/config"
+
+printf 'HANDOFF\nto: full-worker\nobjective: x\nengine: agy\n' > "$W/handoff.txt"
+set +e
+sh "$crew" run full-worker - --dry-run < "$W/handoff.txt" > "$W/out" 2> "$W/err"
+set -e
+check "agy: engine: line in a HANDOFF" has "$W/out" '^engine: agy$'
+
+say 'STATUS: PASS'
+set +e
+echo leak | sh "$crew" run no-shell "do it" --engine agy > "$W/out" 2> "$W/err"
+rc=$?
+set -e
+check "agy: gate without VERDICT -> 4" test "$rc" = 4
+check "agy receives deny settings" grep -qxF '{"permissions":{"deny":["write_file(*)","command(*)"]}}' "$STUB_LOG.args"
+check "agy receives the whole prompt after -p" sh -c "sed -n '/^-p\$/,\$p' '$STUB_LOG.args' | grep -q 'Never print secrets' && sed -n '/^-p\$/,\$p' '$STUB_LOG.args' | grep -q '^objective: do it\$'"
+check "agy gets empty stdin" test ! -s "$STUB_LOG.stdin"
+for p in PASS:0 FAIL:1 BLOCKED:3 none:4; do
+    say "STATUS: ${p%:*}"
+    run run full-worker "do it" --engine agy
+    check "agy: STATUS ${p%:*} -> ${p#*:}" test "$rc" = "${p#*:}"
+done
+run doctor
+check "agy: doctor reports agy" grep -qxF 'ok   agy on PATH' "$W/out"
+run run full-worker "x" --engine nope --dry-run
+check "invalid engine message names agy" has "$W/err" 'codex, claude, copilot or agy'
+
+# a PATH with only the tools crew needs, so a real agy cannot be found
+mkdir -p "$W/bin"
+for t in sh awk cat mktemp rm dirname readlink tee; do ln -s "$(command -v "$t")" "$W/bin/$t"; done
+set +e
+PATH=$W/bin sh "$crew" run full-worker "x" --engine agy > "$W/out" 2> "$W/err" < /dev/null
+rc=$?
+set -e
+check "agy missing -> 127" sh -c "test $rc = 127 && grep -q 'engine not found on PATH: agy' '$W/err'"
+rm "$ag/no-shell.md" "$ag/full-worker.md" "$ag/ro-worker.md"
+
 # ---- list, version, doctor --------------------------------------------------
 
 run list
