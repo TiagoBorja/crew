@@ -75,6 +75,10 @@ if [ -d "$snap/global" ]; then
     if ! has "$copilot_alpha" '^model:' && has "$copilot_beta" 'VERDICT: PASS|FAIL'; then ok "copilot: empty model omits the model line, contract appended"; else nok "copilot: empty model omits the model line, contract appended"; fi
     copilot_prompt=$snap/global/.copilot/skills/crew-sample-prompt/SKILL.md
     if has "$copilot_prompt" '^name: crew-sample-prompt$' && ! has "$copilot_prompt" 'ARGUMENTS'; then ok "copilot: prompt becomes a crew-<name> skill"; else nok "copilot: prompt becomes a crew-<name> skill"; fi
+    agy_alpha=$snap/global/.gemini/config/agents/alpha-worker.md
+    agy_beta=$snap/global/.gemini/config/agents/beta-gate.md
+    if has "$agy_alpha" '^tools: \[read_file, grep_search, find_by_name, list_dir, edit_file, write_file, run_command, manage_task\]$' && has "$agy_beta" '^tools: \[read_file, grep_search, find_by_name, list_dir\]$'; then ok "agy: capabilities map to tool names"; else nok "agy: capabilities map to tool names"; fi
+    if ! has "$agy_alpha" '^model:' && has "$agy_beta" 'VERDICT: PASS|FAIL'; then ok "agy: empty model omits the model line, contract appended"; else nok "agy: empty model omits the model line, contract appended"; fi
     if ! has "$snap/global/.codex/config.toml" '^model = '; then ok "codex: empty model omits the model line"; else nok "codex: empty model omits the model line"; fi
 fi
 

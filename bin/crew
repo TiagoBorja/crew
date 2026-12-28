@@ -1,10 +1,10 @@
 #!/bin/sh
 # crew - run wrapper for crew agents.
 #
-#   crew run <agent> "<task>" [--tier fast|standard|deep] [--engine codex|claude|copilot] [--model MODEL] [--cwd DIR] [--dry-run]
+#   crew run <agent> "<task>" [--tier fast|standard|deep] [--engine codex|claude|copilot|agy] [--model MODEL] [--cwd DIR] [--dry-run]
 #   crew explain <agent> [--cwd DIR]
 #   crew learn <list|search|add|stats> ...
-#   crew update [--global | --project [DIR]] [--target claude|codex|copilot|all] [--dry-run] [--check]
+#   crew update [--global | --project [DIR]] [--target claude|codex|copilot|agy|all] [--dry-run] [--check]
 #   crew list | doctor | version | help
 #
 # POSIX sh + awk. CREW_HOME overrides ~/.crew (mainly for tests).
@@ -19,13 +19,13 @@ CFG=$CREW_HOME/config
 usage() {
     cat <<'EOF'
 Usage:
-  crew run <agent> "<task>" [--tier fast|standard|deep] [--engine codex|claude|copilot] [--model MODEL] [--cwd DIR] [--dry-run]
+  crew run <agent> "<task>" [--tier fast|standard|deep] [--engine codex|claude|copilot|agy] [--model MODEL] [--cwd DIR] [--dry-run]
   crew explain <agent> [--cwd DIR]
   crew learn list [--scope project|personal|all] [--tag TAG] [--cwd DIR]
   crew learn search <query> [--scope project|personal|all] [--cwd DIR]
   crew learn add "<rule>" --tag TAG [--scope project|personal] [--cwd DIR]
   crew learn stats [--cwd DIR]
-  crew update [--global | --project [DIR]] [--target claude|codex|copilot|all] [--dry-run] [--check]
+  crew update [--global | --project [DIR]] [--target claude|codex|copilot|agy|all] [--dry-run] [--check]
   crew list      agents with tier, gate and description
   crew doctor    installed files vs manifest, project freshness, tools on PATH, versions
   crew version
@@ -217,7 +217,7 @@ cmd_run() {
         esac
         shift
     done
-    [ -n "$r_agent" ] || die 2 "usage: crew run <agent> \"<task>\" [--tier fast|standard|deep] [--engine codex|claude|copilot] [--model MODEL] [--cwd DIR] [--dry-run]"
+    [ -n "$r_agent" ] || die 2 "usage: crew run <agent> \"<task>\" [--tier fast|standard|deep] [--engine codex|claude|copilot|agy] [--model MODEL] [--cwd DIR] [--dry-run]"
     valid_name "$r_agent" || die 2 "invalid agent name: $r_agent"
     [ "$r_have_task" = 1 ] && [ -n "$r_task" ] || die 2 "missing task (use - to read a HANDOFF from stdin)"
     if [ -z "$r_cwd" ]; then r_cwd=$(pwd); fi
@@ -256,7 +256,7 @@ cmd_run() {
     if [ -z "$r_engine" ]; then
         r_engine=$(tier_engine "$r_tier")
     fi
-    case $r_engine in codex | claude | copilot) ;; *) die 2 "invalid engine '$r_engine' (codex, claude or copilot)" ;; esac
+    case $r_engine in codex | claude | copilot | agy) ;; *) die 2 "invalid engine '$r_engine' (codex, claude, copilot or agy)" ;; esac
 
     r_guard=$CREW_HOME/guardrails.md
     if [ ! -f "$r_guard" ]; then
@@ -270,7 +270,8 @@ cmd_run() {
     case $r_engine in
         codex) run_codex ;;
         claude) run_claude ;;
-        *) run_copilot ;;
+        copilot) run_copilot ;;
+        *) run_agy ;;
     esac
 }
 
@@ -380,6 +381,43 @@ run_copilot() {
         exit 0
     fi
     command -v copilot >/dev/null 2>&1 || die 127 "engine not found on PATH: copilot"
+    set -- "$@" -p "$(cat "$TMP/prompt")"
+    set +e
+    { (cd "$r_cwd" && "$@" < /dev/null); echo "$?" > "$TMP/rc"; } | tee "$TMP/out"
+    set -e
+    finish
+}
+
+agy_run_model() { # tier -> slug for --model, or empty. Never an AGY_MODEL_* value.
+    case $1 in
+        fast) cfg_get AGY_RUN_MODEL_FAST "" ;;
+        standard) cfg_get AGY_RUN_MODEL_STANDARD "" ;;
+        *) cfg_get AGY_RUN_MODEL_DEEP "" ;;
+    esac
+}
+
+run_agy() {
+    if [ -n "$r_want_model" ]; then
+        r_model=$r_want_model
+    else
+        r_model=$(agy_run_model "$r_tier")
+    fi
+    r_deny=
+    case $r_caps in *edit*) r_edit=1 ;; *) r_edit=0 ;; esac
+    if [ "$r_ro" = true ] || [ "$r_edit" = 0 ]; then r_deny='"write_file(*)"'; fi
+    case $r_caps in *shell*) ;; *) r_deny=${r_deny:+$r_deny,}'"command(*)"' ;; esac
+    set -- agy --mode auto
+    if [ -n "$r_model" ]; then set -- "$@" --model "$r_model"; fi
+    if [ -n "$r_deny" ]; then set -- "$@" --settings "{\"permissions\":{\"deny\":[$r_deny]}}"; fi
+    if [ "$r_dry" = 1 ]; then
+        dry_header
+        printf 'model: %s\n' "${r_model:-(agy default)}"
+        printf '%s\n' "command: $* -p <prompt>"
+        echo "--- prompt ---"
+        cat "$TMP/prompt"
+        exit 0
+    fi
+    command -v agy >/dev/null 2>&1 || die 127 "engine not found on PATH: agy"
     set -- "$@" -p "$(cat "$TMP/prompt")"
     set +e
     { (cd "$r_cwd" && "$@" < /dev/null); echo "$?" > "$TMP/rc"; } | tee "$TMP/out"
@@ -499,7 +537,7 @@ cmd_doctor() {
             fi
         fi
     fi
-    for t in awk codex claude copilot; do
+    for t in awk codex claude copilot agy; do
         if command -v "$t" >/dev/null 2>&1; then
             echo "ok   $t on PATH"
         elif [ "$t" = awk ]; then
@@ -578,8 +616,15 @@ cmd_explain() {
             e_pm=$(cfg_get COPILOT_MODEL_DEEP "")
             ;;
     esac
+    e_am=$(agy_run_model "$e_tier")
+    case $e_tier in
+        fast) e_af=$(cfg_get AGY_MODEL_FAST "") ;;
+        standard) e_af=$(cfg_get AGY_MODEL_STANDARD "") ;;
+        *) e_af=$(cfg_get AGY_MODEL_DEEP "") ;;
+    esac
     e_eng=$(tier_engine "$e_tier")
     case $e_eng in
+        agy) e_eff="${e_am:-(agy default)}" ;;
         claude) e_eff=$e_cm ;;
         codex) e_eff="${e_xm:-(default)} (effort: $e_xe)" ;;
         copilot) e_eff="${e_pm:-(session model)}" ;;
@@ -613,6 +658,7 @@ cmd_explain() {
     printf '  claude:  %s\n' "$e_cm"
     printf '  codex:   %s (effort: %s)\n' "${e_xm:-(default)}" "$e_xe"
     printf '  copilot: %s\n' "${e_pm:-(session model)}"
+    printf '  agy:     %s (crew run; agent file tier: %s)\n' "${e_am:-(agy default)}" "${e_af:-(inherit)}"
     printf 'skills: %s\n' "$e_skills"
     printf 'description: %s\n' "$e_desc"
 }
