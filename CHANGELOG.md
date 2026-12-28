@@ -6,6 +6,10 @@ The format follows Keep a Changelog; versions follow semantic versioning.
 ## [Unreleased]
 
 ### Added
+- Antigravity CLI target (`install.sh --target agy`, also part of `all`): custom agents, skills, entry prompts as `crew-<name>` skills and an always-on rule file `rules/crew.md`, under `~/.gemini/config/` or the project `.agents/`.
+- `crew run --engine agy`, an `agy` check in `crew doctor` and an `agy` line in `crew explain`.
+- Config keys `AGY_MODEL_FAST|STANDARD|DEEP` (agent files: `inherit`, `flash` or `pro`) and `AGY_RUN_MODEL_FAST|STANDARD|DEEP` (`crew run`: a name from `agy models`). Old config files work without them.
+- agy 1.6.4 was checked with a temporary `HOME`: `agy agents` lists all 45 agents, and `agy plugin validate` shows no errors for the rendered agents, skills and rule. Not checked: a live `crew run --engine agy` and its deny rules, because they need a login.
 - Testing intelligence: agent `mutation-hunter`, prompt `mutation` and skills `testing-strategy`, `mutation-testing` and `test-performance`.
 - `mutant.sh` in `mutation-testing`: runs mutants in a disposable git worktree with a timeout, restore and dirty checks, and verifies that the original repository did not change.
 - Mutation tiers (Normal, Targeted, Deep) in `testing-strategy`.

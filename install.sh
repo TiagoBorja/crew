@@ -1,7 +1,8 @@
 #!/bin/sh
-# install.sh - renders crew content for Claude Code, Codex and GitHub Copilot.
+# install.sh - renders crew content for Claude Code, Codex, GitHub Copilot and
+# Antigravity CLI (agy).
 #
-# Usage: install.sh [--global | --project [DIR]] [--target claude|codex|copilot|all]
+# Usage: install.sh [--global | --project [DIR]] [--target claude|codex|copilot|agy|all]
 #                   [--dry-run] [--update] [--uninstall] [--link] [--help]
 #
 # POSIX sh + awk only. No network. Reads the crew source tree next to this
@@ -28,7 +29,7 @@ Usage: install.sh [options]
 
   --global             install to user-level paths (default)
   --project [DIR]      install to project DIR (default: current directory)
-  --target T           claude | codex | copilot | all (default: DEFAULT_TARGET in ~/.crew/config, else all)
+  --target T           claude | codex | copilot | agy | all (default: DEFAULT_TARGET in ~/.crew/config, else all)
   --dry-run            print every planned action, write nothing
   --update             re-render; keep edited files; remove files that left the source
   --uninstall          remove crew files and managed blocks listed in the manifest
@@ -80,8 +81,8 @@ done
 if [ "$GFLAG" = 1 ] && [ "$PFLAG" = 1 ]; then die 2 "--global and --project are mutually exclusive"; fi
 if [ "$PFLAG" = 1 ]; then SCOPE=project; fi
 case $TARGET in
-    "" | claude | codex | copilot | all) ;;
-    *) die 2 "invalid --target '$TARGET' (claude, codex, copilot or all)" ;;
+    "" | claude | codex | copilot | agy | all) ;;
+    *) die 2 "invalid --target '$TARGET' (claude, codex, copilot, agy or all)" ;;
 esac
 
 # ---- environment ------------------------------------------------------------
@@ -133,6 +134,7 @@ if [ "$SCOPE" = global ]; then
     CODEX_MD=$HOME/.codex/AGENTS.md
     COPILOT_DIR=$COPILOT_HOME
     COPILOT_MD=$COPILOT_HOME/copilot-instructions.md
+    AGY_DIR=$HOME/.gemini/config
 else
     SCOPE_ID=project:$PROJ
     CLAUDE_DIR=$PROJ/.claude
@@ -140,6 +142,7 @@ else
     CODEX_MD=$PROJ/AGENTS.md
     COPILOT_DIR=$PROJ/.github
     COPILOT_MD=$PROJ/.github/copilot-instructions.md
+    AGY_DIR=$PROJ/.agents
 fi
 
 TMP=$(mktemp -d "${TMPDIR:-/tmp}/crewinst.XXXXXX")
@@ -226,10 +229,19 @@ cfg_opt() { # key : validated value, may be empty
     printf '%s\n' "$cv"
 }
 
+cfg_agy() { # key : agent model tier; agy drops an agent with any other value
+    cv=$(cfg_get "$1" "")
+    case $cv in
+        "" | inherit | flash | pro) ;;
+        *) die 2 "invalid value for $1 in $CFG (inherit, flash, pro or empty)" ;;
+    esac
+    printf '%s\n' "$cv"
+}
+
 warn_unknown_keys() {
     [ -f "$CFG" ] || return 0
     awk '
-        BEGIN { n = split("CLAUDE_MODEL_FAST CLAUDE_MODEL_STANDARD CLAUDE_MODEL_DEEP CODEX_MODEL_FAST CODEX_MODEL_STANDARD CODEX_MODEL_DEEP CODEX_EFFORT_FAST CODEX_EFFORT_STANDARD CODEX_EFFORT_DEEP COPILOT_MODEL_FAST COPILOT_MODEL_STANDARD COPILOT_MODEL_DEEP DEFAULT_TARGET RUN_ENGINE RUN_ENGINE_FAST RUN_ENGINE_STANDARD RUN_ENGINE_DEEP", a, " ")
+        BEGIN { n = split("CLAUDE_MODEL_FAST CLAUDE_MODEL_STANDARD CLAUDE_MODEL_DEEP CODEX_MODEL_FAST CODEX_MODEL_STANDARD CODEX_MODEL_DEEP CODEX_EFFORT_FAST CODEX_EFFORT_STANDARD CODEX_EFFORT_DEEP COPILOT_MODEL_FAST COPILOT_MODEL_STANDARD COPILOT_MODEL_DEEP AGY_MODEL_FAST AGY_MODEL_STANDARD AGY_MODEL_DEEP AGY_RUN_MODEL_FAST AGY_RUN_MODEL_STANDARD AGY_RUN_MODEL_DEEP DEFAULT_TARGET RUN_ENGINE RUN_ENGINE_FAST RUN_ENGINE_STANDARD RUN_ENGINE_DEEP", a, " ")
                 for (i = 1; i <= n; i++) known[a[i]] = 1 }
         /^[ \t]*#/ || /^[ \t]*$/ { next }
         { i = index($0, "="); key = (i ? substr($0, 1, i - 1) : $0); gsub(/[ \t]/, "", key)
@@ -254,9 +266,17 @@ CODEX_EFFORT_DEEP=high
 COPILOT_MODEL_FAST=
 COPILOT_MODEL_STANDARD=
 COPILOT_MODEL_DEEP=
-# Which tools the installer targets by default: claude | codex | copilot | all
+# Antigravity CLI (agy) agent files per tier: inherit | flash | pro. Empty means: inherit.
+AGY_MODEL_FAST=
+AGY_MODEL_STANDARD=
+AGY_MODEL_DEEP=
+# Models for "crew run --engine agy" per tier: a name from "agy models". Empty means: agy default.
+AGY_RUN_MODEL_FAST=
+AGY_RUN_MODEL_STANDARD=
+AGY_RUN_MODEL_DEEP=
+# Which tools the installer targets by default: claude | codex | copilot | agy | all
 DEFAULT_TARGET=all
-# Engine used by "crew run": codex | claude | copilot
+# Engine used by "crew run": codex | claude | copilot | agy
 RUN_ENGINE=codex
 # Optional per-tier engine overrides for cross-harness routing (empty falls back to RUN_ENGINE).
 RUN_ENGINE_FAST=
@@ -400,7 +420,7 @@ render_copilot_agent() { # source-file out
     } > "$2"
 }
 
-render_copilot_prompt() { # source-file out : an entry prompt as a crew-<name> skill
+render_copilot_prompt() { # source-file out : an entry prompt as a crew-<name> skill (Copilot and agy)
     rq_name=$(fm_get "$1" name)
     rq_agent=$(fm_get "$1" agent)
     [ -n "$rq_agent" ] || rq_agent=orchestrator
@@ -414,6 +434,45 @@ render_copilot_prompt() { # source-file out : an entry prompt as a crew-<name> s
         printf 'Act as the `%s` agent.\n\n' "$rq_agent"
         fm_body "$1" | awk -v r="the text the user gave with /crew-$rq_name (or, when empty, the latest request in the conversation)" '
             { gsub(/\$ARGUMENTS/, r); print }'
+    } > "$2"
+}
+
+map_tools_agy() { # name capabilities reads_only : YAML flow list of agy tool names
+    awk -v name="$1" -v caps="$2" -v ro="$3" '
+        BEGIN { gsub(/[\[\],]/, " ", caps); n = split(caps, c, " "); for (i = 1; i <= n; i++) has[c[i]] = 1
+                k = split("read:read_file search:grep_search search:find_by_name search:list_dir edit:edit_file edit:write_file shell:run_command shell:manage_task web:search_web", m, " ")
+                for (i = 1; i <= k; i++) {
+                    split(m[i], kv, ":")
+                    if (!(kv[1] in has) || (ro == "true" && kv[1] == "edit")) continue
+                    out = out (out == "" ? "" : ", ") kv[2] }
+                # these agents delegate to the other crew agents
+                if (name == "orchestrator" || name == "captain" || name == "clarity-panel") out = out ", invoke_subagent"
+                print "[" out "]" }'
+}
+
+agy_model() { # tier
+    case $1 in
+        fast) printf '%s\n' "$AG_FAST" ;;
+        standard) printf '%s\n' "$AG_STD" ;;
+        *) printf '%s\n' "$AG_DEEP" ;;
+    esac
+}
+
+render_agy_agent() { # source-file out : always writes tools, agy gives an agent without it a small read-only set
+    rg_name=$(fm_get "$1" name)
+    rg_ro=$(fm_get "$1" reads_only)
+    rg_model=$(agy_model "$(fm_get "$1" tier)")
+    {
+        printf '%s\n' '---'
+        printf 'name: %s\n' "$rg_name"
+        printf 'description: %s\n' "$(yaml_scalar "$(fm_get "$1" description)")"
+        printf 'tools: %s\n' "$(map_tools_agy "$rg_name" "$(fm_get "$1" capabilities)" "$rg_ro")"
+        if [ -n "$rg_model" ]; then printf 'model: %s\n' "$rg_model"; fi
+        printf '%s\n' '---'
+        printf '<!-- generated by crew %s from agents/%s.md; do not edit -->\n' "$VERSION" "$rg_name"
+        fm_body "$1"
+        printf '\n'
+        contract_text "$(fm_get "$1" gate)" "$rg_ro"
     } > "$2"
 }
 
@@ -779,6 +838,13 @@ load_config() {
     CP_FAST=$(cfg_opt COPILOT_MODEL_FAST)
     CP_STD=$(cfg_opt COPILOT_MODEL_STANDARD)
     CP_DEEP=$(cfg_opt COPILOT_MODEL_DEEP)
+    case $TARGET in
+        agy | all)
+            AG_FAST=$(cfg_agy AGY_MODEL_FAST)
+            AG_STD=$(cfg_agy AGY_MODEL_STANDARD)
+            AG_DEEP=$(cfg_agy AGY_MODEL_DEEP)
+            ;;
+    esac
     warn_unknown_keys
 }
 
@@ -817,9 +883,21 @@ build_contents() {
         # shellcheck disable=SC2016 # backticks are literal text in the output
         printf '%s\n' '- GitHub Copilot: crew agents are custom agents (`/agent`, or delegate to them by name); entry prompts are the `crew-<name>` skills'
     } > "$TMP/copilot.block"
+    case $TARGET in agy | all) build_agy_rule ;; esac
     printf '%s\n' "$VERSION" > "$TMP/version"
     printf '# Learnings\n' > "$TMP/learnings"
     codex_profiles > "$TMP/codex.toml"
+}
+
+build_agy_rule() {
+    {
+        printf '%s\n' '---' 'trigger: always_on' '---'
+        cat "$TMP/codex.block"
+        # shellcheck disable=SC2016 # backticks are literal text in the output
+        printf '%s\n' '- Antigravity CLI: crew agents are custom subagents (delegate with `invoke_subagent`); entry prompts are the `crew-<name>` skills'
+    } > "$TMP/agy.rule"
+    asz=$(wc -c < "$TMP/agy.rule" | tr -d ' ')
+    if [ "$asz" -ge 24000 ]; then die 5 "agy rule file is $asz bytes (limit < 24000); nothing written"; fi
 }
 
 codex_profiles() {
@@ -875,13 +953,14 @@ install_skills() { # destroot scope target
     done
 }
 
-install_agents() { # destdir scope target neutral|claude|copilot
+install_agents() { # destdir scope target neutral|claude|copilot|agy
     for f in "$SRC"/agents/*.md; do
         [ -f "$f" ] || continue
         next_tmp
         ia_dest=$1/${f##*/}
         case $4 in
             claude) render_claude_agent "$f" "$NT" ;;
+            agy) render_agy_agent "$f" "$NT" ;;
             copilot)
                 render_copilot_agent "$f" "$NT"
                 ia_dest=${ia_dest%.md}.agent.md
@@ -950,6 +1029,13 @@ install_copilot() {
     put_block "$COPILOT_MD" "$TMP/copilot.block" "$SCOPE_ID" copilot md
 }
 
+install_agy() {
+    install_agents "$AGY_DIR/agents" "$SCOPE_ID" agy agy
+    install_skills "$AGY_DIR/skills" "$SCOPE_ID" agy
+    install_copilot_prompts "$AGY_DIR/skills" "$SCOPE_ID" agy
+    put_file "$AGY_DIR/rules/crew.md" "$TMP/agy.rule" "$SCOPE_ID" agy
+}
+
 do_install() {
     read_version
     load_config
@@ -959,11 +1045,13 @@ do_install() {
     case $TARGET in claude | all) DOMAINS="$DOMAINS$SCOPE_ID|claude " ;; esac
     case $TARGET in codex | all) DOMAINS="$DOMAINS$SCOPE_ID|codex " ;; esac
     case $TARGET in copilot | all) DOMAINS="$DOMAINS$SCOPE_ID|copilot " ;; esac
+    case $TARGET in agy | all) DOMAINS="$DOMAINS$SCOPE_ID|agy " ;; esac
     load_manifest
     install_core
     case $TARGET in claude | all) install_claude ;; esac
     case $TARGET in codex | all) install_codex ;; esac
     case $TARGET in copilot | all) install_copilot ;; esac
+    case $TARGET in agy | all) install_agy ;; esac
     if [ "$SCOPE" = project ]; then
         context_template > "$TMP/context.md"
         put_once "$PROJ/.crew/context.md" "$TMP/context.md"
@@ -984,7 +1072,11 @@ print_hints() {
             copilot | all) echo "hint: .github/agents/ and .github/skills/ hold rendered crew files; commit them to share crew with Copilot on GitHub, or ignore them" >&2 ;;
         esac
         case $TARGET in
-            all) echo "hint: Copilot also reads AGENTS.md, so the crew rules load twice in this project; use --target copilot alone if you only use Copilot here" >&2 ;;
+            agy | all) echo "hint: .agents/agents/, .agents/skills/ and .agents/rules/crew.md hold rendered crew files; commit them to share crew with Antigravity, or ignore them" >&2 ;;
+        esac
+        case $TARGET in
+            all) echo "hint: Copilot also reads AGENTS.md, so the crew rules load twice in this project; use --target copilot alone if you only use Copilot here" >&2
+                echo "hint: Antigravity also reads AGENTS.md, so the crew rules load twice in this project; use --target agy alone if you only use Antigravity here" >&2 ;;
         esac
     fi
     echo "crew $VERSION installed ($SCOPE_ID, target $TARGET)" >&2
@@ -996,6 +1088,7 @@ do_uninstall() {
     case $TARGET in claude | all) DOMAINS="$DOMAINS$SCOPE_ID|claude " ;; esac
     case $TARGET in codex | all) DOMAINS="$DOMAINS$SCOPE_ID|codex " ;; esac
     case $TARGET in copilot | all) DOMAINS="$DOMAINS$SCOPE_ID|copilot " ;; esac
+    case $TARGET in agy | all) DOMAINS="$DOMAINS$SCOPE_ID|agy " ;; esac
     if [ "$SCOPE" = global ] && [ "$TARGET" = all ]; then DOMAINS="${DOMAINS}global|core "; fi
     load_manifest
     if [ ! -s "$OLDMAN" ]; then
@@ -1008,7 +1101,7 @@ do_uninstall() {
 
 [ -n "$TARGET" ] || TARGET=$(cfg_get DEFAULT_TARGET all)
 case $TARGET in
-    claude | codex | copilot | all) ;;
+    claude | codex | copilot | agy | all) ;;
     *) die 2 "invalid DEFAULT_TARGET '$TARGET' in $CFG" ;;
 esac
 

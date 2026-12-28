@@ -14,9 +14,17 @@ CODEX_EFFORT_DEEP=high
 COPILOT_MODEL_FAST=
 COPILOT_MODEL_STANDARD=
 COPILOT_MODEL_DEEP=
-# Which tools the installer targets by default: claude | codex | copilot | all
+# Antigravity CLI (agy) agent files per tier: inherit | flash | pro. Empty means: inherit.
+AGY_MODEL_FAST=
+AGY_MODEL_STANDARD=
+AGY_MODEL_DEEP=
+# Models for "crew run --engine agy" per tier: a name from "agy models". Empty means: agy default.
+AGY_RUN_MODEL_FAST=
+AGY_RUN_MODEL_STANDARD=
+AGY_RUN_MODEL_DEEP=
+# Which tools the installer targets by default: claude | codex | copilot | agy | all
 DEFAULT_TARGET=all
-# Engine used by "crew run": codex | claude | copilot
+# Engine used by "crew run": codex | claude | copilot | agy
 RUN_ENGINE=codex
 # Optional per-tier engine overrides for cross-harness routing (empty falls back to RUN_ENGINE).
 RUN_ENGINE_FAST=

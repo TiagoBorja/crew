@@ -70,6 +70,11 @@ check "global install creates Copilot files" has_all \
     "$HOME/.copilot/skills/sample-skill/SKILL.md" "$HOME/.copilot/skills/crew-sample-prompt/SKILL.md" \
     "$HOME/.copilot/copilot-instructions.md"
 
+check "global install creates agy files" has_all \
+    "$HOME/.gemini/config/agents/alpha-worker.md" "$HOME/.gemini/config/agents/beta-gate.md" \
+    "$HOME/.gemini/config/skills/sample-skill/SKILL.md" "$HOME/.gemini/config/skills/crew-sample-prompt/SKILL.md" \
+    "$HOME/.gemini/config/rules/crew.md"
+
 man=$HOME/.crew/manifest.json
 check "manifest has the expected envelope" sh -c "head -n 1 '$man' | grep -q '^{\"version\":\"0.0.0-test\",\"entries\":\[\$' && tail -n 1 '$man' | grep -q '^\]}\$'"
 bad=0
@@ -231,11 +236,74 @@ check "project copilot: agents, skills, prompt skills and instructions in .githu
 check "project copilot: nothing written under ~/.copilot" test ! -e "$HOME/.copilot"
 check "project copilot: hint about .github files" grep -q '\.github/agents/' "$W/err"
 
+inst --project "$P" --target agy
+check "project agy: exit 0" test "$rc" = 0
+check "project agy: agents, skills, prompt skills and rule in .agents" has_all \
+    "$P/.agents/agents/alpha-worker.md" "$P/.agents/skills/sample-skill/SKILL.md" \
+    "$P/.agents/skills/crew-sample-prompt/SKILL.md" "$P/.agents/rules/crew.md"
+check "project agy: nothing written under ~/.gemini" test ! -e "$HOME/.gemini"
+check "project agy: hint about .agents files" grep -q '\.agents/agents/' "$W/err"
+
 inst --uninstall --project "$P"
 check "project uninstall: exit 0" test "$rc" = 0
-check "project uninstall: project files gone, project-owned files kept" sh -c "test ! -e '$P/.claude' && test ! -e '$P/CLAUDE.md' && test ! -e '$P/AGENTS.md' && test ! -e '$P/.github' && test ! -e '$P/.crew/agents' && test -f '$P/.crew/context.md'"
+check "project uninstall: project files gone, project-owned files kept" sh -c "test ! -e '$P/.claude' && test ! -e '$P/CLAUDE.md' && test ! -e '$P/AGENTS.md' && test ! -e '$P/.github' && test ! -e '$P/.agents' && test ! -e '$P/.crew/agents' && test -f '$P/.crew/context.md'"
 
 check "project uninstall: shared crew home kept" test -f "$HOME/.crew/guardrails.md"
+
+# ---- agy target -------------------------------------------------------------
+
+fresh_home
+G=$HOME/.gemini/config
+inst --global --target agy --dry-run
+check "agy dry-run: plans the rule, writes nothing" sh -c "test $rc = 0 && grep -q '^create $G/rules/crew.md\$' '$W/out' && test -z \"\$(find '$HOME' -mindepth 1)\""
+mkdir -p "$G/rules"
+echo "my rule" > "$G/rules/mine.md"
+inst --global --target agy
+check "agy: exit 0 and no other target installed" test "$rc" = 0 -a ! -e "$HOME/.claude" -a ! -e "$HOME/.codex" -a ! -e "$HOME/.copilot"
+check "agy: rule is always on" sh -c "head -n 3 '$G/rules/crew.md' | tr '\n' ' ' | grep -q '^--- trigger: always_on --- \$'"
+inst --global --target agy
+check "agy: second run reports only skip actions" only_skips
+printf 'AGY_MODEL_FAST=flash\nAGY_MODEL_STANDARD=inherit\nAGY_RUN_MODEL_DEEP=any-slug\n' > "$HOME/.crew/config"
+inst --update --global --target agy
+check "agy config: tiers reach the agents" sh -c "test $rc = 0 && grep -q '^model: flash\$' '$G/agents/alpha-worker.md' && grep -q '^model: inherit\$' '$G/agents/beta-gate.md'"
+check "agy config: keys are known" sh -c "! grep -q 'unknown config key' '$W/err'"
+printf 'AGY_MODEL_FAST=haiku\n' > "$HOME/.crew/config"
+before=$(digest "$HOME")
+inst --global --target agy
+check "agy config: a model agy rejects: exit 2, nothing written" test "$rc" = 2 -a "$before" = "$(digest "$HOME")"
+inst --global --target claude
+check "agy config: a bad agy model does not stop another target" test "$rc" = 0
+inst --uninstall --global --target agy
+left=$(cd "$HOME/.gemini" && find . -type f)
+check "agy uninstall: only the user's rule stays, other targets stay" test "$rc" = 0 -a "$left" = ./config/rules/mine.md -a -f "$HOME/.claude/agents/alpha-worker.md"
+
+fresh_home
+awk 'BEGIN { for (i = 0; i < 300; i++) print "Filler guardrail sentence number " i " that only exists to make the rule file large." }' > "$S/guardrails/30-big.md"
+inst --global --target agy
+check "oversized agy rule: exit 5, nothing written" sh -c "test $rc = 5 && grep -q 'agy rule file' '$W/err' && test -z \"\$(find '$HOME' -mindepth 1)\""
+inst --global --target codex
+check "oversized agy rule does not stop another target" test "$rc" = 0
+rm "$S/guardrails/30-big.md"
+
+fresh_home
+CREW_SRC=$repo sh "$repo/install.sh" --global --target agy > "$W/out" 2> "$W/err"
+check "agy: only the delegating agents get invoke_subagent" test "$(cd "$G/agents" && grep -l '^tools:.*invoke_subagent' ./*.md | tr '\n' ' ')" = "./captain.md ./clarity-panel.md ./orchestrator.md "
+check "agy: every agent has a tools line" test -z "$(grep -L '^tools: \[read_file' "$G"/agents/*.md)"
+set +e
+sh "$repo/bin/crew" update --global --target agy > "$W/out" 2> "$W/err"
+rc=$?
+set -e
+check "agy: crew update --target agy reports only skip actions" test "$rc" = 0 -a -z "$(grep -v '^skip ' "$W/out")"
+
+# lint forbids reads_only with edit, so an installer copy without scripts/ skips lint here
+fresh_home
+mkdir "$W/nolint"
+cp "$repo/install.sh" "$W/nolint/install.sh"
+cp "$S/agents/alpha-worker.md" "$W/alpha.agy"
+sed 's/^reads_only: false$/reads_only: true/' "$W/alpha.agy" > "$S/agents/alpha-worker.md"
+CREW_SRC=$S sh "$W/nolint/install.sh" --global --target agy > "$W/out" 2> "$W/err"
+check "agy: a read-only agent gets no edit or write tool" grep -qxF 'tools: [read_file, grep_search, find_by_name, list_dir, run_command, manage_task]' "$G/agents/alpha-worker.md"
+cp "$W/alpha.agy" "$S/agents/alpha-worker.md"
 
 # ---- COPILOT_HOME -----------------------------------------------------------
 

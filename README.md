@@ -3,8 +3,8 @@
 crew is a personal, project-agnostic multi-agent framework for AI coding
 tools. It ships 45 role-based agents, 50 skills and 18 entry prompts, written
 once as neutral markdown and rendered by `install.sh` into the native formats
-of Claude Code, Codex CLI and GitHub Copilot (Copilot CLI and the Copilot
-app). Any other tool that reads `AGENTS.md` can use the
+of Claude Code, Codex CLI, GitHub Copilot (Copilot CLI and the Copilot
+app) and Antigravity CLI (`agy`). Any other tool that reads `AGENTS.md` can use the
 same roles inline. Agents are stack-neutral; project facts live in
 `.crew/context.md`.
 
@@ -17,7 +17,7 @@ Status: 0.2.0. See `CHANGELOG.md` for verified integrations and known limitation
 ```
 git clone <this repository> crew && cd crew
 ./install.sh --dry-run          # see what would happen, write nothing
-./install.sh --global           # install to ~/.crew, ~/.claude, ~/.codex, ~/.copilot
+./install.sh --global           # install to ~/.crew, ~/.claude, ~/.codex, ~/.copilot, ~/.gemini/config
 cd your-project
 /path/to/crew/install.sh --project   # optional: project-level install
 crew doctor                     # check installed files and tools
@@ -35,7 +35,7 @@ idempotent: the second run only reports `skip`.
 |---|---|
 | `--global` | Install to user-level paths (default). |
 | `--project [DIR]` | Install to project `DIR` (default: current directory). |
-| `--target T` | `claude`, `codex`, `copilot` or `all`. Default: `DEFAULT_TARGET` in `~/.crew/config`, else `all`. |
+| `--target T` | `claude`, `codex`, `copilot`, `agy` or `all`. Default: `DEFAULT_TARGET` in `~/.crew/config`, else `all`. |
 | `--dry-run` | Print every planned action, write nothing. |
 | `--update` | Re-render; keep edited files; remove files that left the source. |
 | `--uninstall` | Remove crew files and managed blocks listed in the manifest. |
@@ -60,11 +60,12 @@ skills, prompts and profiles are global only):
 | Claude Code | `~/.claude/agents/`, `~/.claude/skills/`, `~/.claude/commands/crew/`, managed block in `~/.claude/CLAUDE.md` |
 | Codex | managed block in `~/.codex/AGENTS.md`, `~/.codex/skills/`, `~/.codex/prompts/`, profiles in `~/.codex/config.toml` |
 | Copilot | `$COPILOT_HOME/agents/<name>.agent.md`, `$COPILOT_HOME/skills/` (skills and `crew-<prompt>` skills), managed block in `$COPILOT_HOME/copilot-instructions.md`. `COPILOT_HOME` defaults to `~/.copilot`; project scope uses `.github/` |
+| Antigravity CLI | `~/.gemini/config/agents/`, `~/.gemini/config/skills/` (skills and `crew-<prompt>` skills), rule file `~/.gemini/config/rules/crew.md`. Project scope uses `.agents/` |
 | Project | `.crew/context.md` and `.crew/learnings.md` (created once, commit them) |
 
 The installer prints a hint to ignore the rendered `.claude/agents/`,
 `.claude/skills/`, `.claude/commands/crew/` and `.crew/agents/` in a project,
-and says that `.github/agents/` and `.github/skills/` hold rendered files; it
+and says that `.github/agents/`, `.github/skills/` and `.agents/` hold rendered files; it
 never edits your `.gitignore`.
 
 The manifest tracks one global Copilot home. If you install again with another
@@ -100,6 +101,21 @@ Tool lists use the Copilot aliases (`read`, `search`, `edit`, `execute`, `web`,
 can use all tools. `COPILOT_MODEL_*` empty means the agent uses the session
 model.
 
+### Antigravity CLI (`agy`)
+
+Agents are installed as custom agents: `agy agents` lists them, and the session
+delegates to them with `invoke_subagent`. Entry prompts are skills named
+`crew-<name>` (`/crew-feature`, `/crew-bugfix`, ...). The crew rules are in
+`rules/crew.md`, a file that crew owns. agy cuts a rule file above 24,000 bytes,
+so the installer stops with exit code 5 before the file reaches that size.
+
+Agent files accept only the models `inherit`, `flash` and `pro`
+(`AGY_MODEL_*`; empty means `inherit`). The installer stops with exit code 2 for
+another value, because agy ignores an agent with an unknown model.
+
+In a project, agy also reads `AGENTS.md`. With `--target all`, the crew rules
+load twice there. crew gives its agy agents no MCP tools.
+
 ### Codex and other AGENTS.md-aware tools
 
 - Inline: the instructions block tells the session to read
@@ -113,7 +129,7 @@ model.
 ## The `crew` CLI
 
 ```
-crew run <agent> "<task>" [--tier fast|standard|deep] [--engine codex|claude|copilot] [--model MODEL] [--cwd DIR] [--dry-run]
+crew run <agent> "<task>" [--tier fast|standard|deep] [--engine codex|claude|copilot|agy] [--model MODEL] [--cwd DIR] [--dry-run]
 crew explain <agent> [--cwd DIR]   tier, effective engine/model, capabilities, skills, overrides
 crew learn list|search|add|stats   query or record approved project/personal learnings (secret-checked, 200 cap)
 crew update [--global|--project [DIR]] [--target T] [--dry-run] [--check]
@@ -131,6 +147,11 @@ defaults to `RUN_ENGINE` in `~/.crew/config`. Exit codes of `crew run`: 0 pass,
 The `copilot` engine runs `copilot -s --no-ask-user --allow-all-tools -p
 <prompt>` and adds `--deny-tool shell` and `--deny-tool write` when the agent
 has no shell or no write access.
+
+The `agy` engine runs `agy --mode auto -p <prompt>`. When the agent has no write
+or no shell access, it adds deny rules with `--settings`. Log in with `agy`
+first. The model comes from `AGY_RUN_MODEL_*`, not from `AGY_MODEL_*`. A
+read-only agent that has shell access can still write files with a command.
 
 `--tier` (or a `tier:` line in the HANDOFF) runs an agent on another tier than
 its default. Gate agents can be raised but never lowered.
@@ -268,7 +289,10 @@ Prompts:
 overwritten. Keys: `CLAUDE_MODEL_FAST|STANDARD|DEEP` (defaults haiku, sonnet,
 opus), `CODEX_MODEL_FAST|STANDARD|DEEP` (empty: Codex default),
 `CODEX_EFFORT_FAST|STANDARD|DEEP` (low, medium, high),
-`COPILOT_MODEL_FAST|STANDARD|DEEP` (empty: session model), `DEFAULT_TARGET`
+`COPILOT_MODEL_FAST|STANDARD|DEEP` (empty: session model),
+`AGY_MODEL_FAST|STANDARD|DEEP` (agy agent files: `inherit`, `flash`, `pro` or
+empty), `AGY_RUN_MODEL_FAST|STANDARD|DEEP` (`crew run` with agy: a name from
+`agy models`, empty: agy default), `DEFAULT_TARGET`
 (`all`), `RUN_ENGINE` (`codex`) and optional per-tier engine overrides
 `RUN_ENGINE_FAST|STANDARD|DEEP` for cross-harness routing. Edit it to override
 the tier or engine mapping, then run `crew update` (or `install.sh --update`) to
@@ -318,7 +342,7 @@ The pre-commit hook runs the term scan on staged changes and the linter;
 the commit-msg hook scans the message. CI (`.github/workflows/ci.yml`) runs lint,
 check-terms, tests and shellcheck (when installed) on Linux.
 `tests/smoke.sh` runs a real `crew run` and only runs with `CREW_SMOKE=1` and
-`claude`, `codex` or `copilot` on `PATH`.
+`claude`, `codex` or `agy` on `PATH`.
 
 `check-terms.sh` always checks for common secret patterns. To also block your
 own terms (client names, internal hosts), list them one per line in
@@ -338,7 +362,7 @@ are reported and kept. `config`, `learnings.md` and `context.md` are yours.
 ## Supported versions
 
 Version 0.2.0. The installer targets macOS and Linux (CI runs Linux only) with POSIX
-`sh` and `awk`. Claude Code, Codex CLI and Copilot CLI versions are not pinned; see
+`sh` and `awk`. Claude Code, Codex CLI, Copilot CLI and Antigravity CLI versions are not pinned; see
 `CHANGELOG.md` for tested combinations.
 
 ## License
