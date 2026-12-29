@@ -1,7 +1,7 @@
 # crew
 
 crew is a personal, project-agnostic multi-agent framework for AI coding
-tools. It ships 45 role-based agents, 50 skills and 19 entry prompts, written
+tools. It ships 45 role-based agents, 50 skills and 20 entry prompts, written
 once as neutral markdown and rendered by `install.sh` into the native formats
 of Claude Code, Codex CLI, GitHub Copilot (Copilot CLI and the Copilot
 app) and Antigravity CLI (`agy`). Any other tool that reads `AGENTS.md` can use the
@@ -281,6 +281,7 @@ Prompts:
 | review | Review the working-tree diff or a ref range, findings by severity plus verdict. |
 | review-learnings | Audit, deduplicate and prune `.crew/learnings.md` and `~/.crew/learnings.md`. |
 | skill-intake | Evaluate, audit overlap, adapt and plan a new skill, agent or prompt for crew. |
+| sweep | Repo-wide best-practices sweep in fast module batches with one final review gate pass. |
 | tdd | Test-first implementation of a small, well-defined unit. |
 | test-audit | Report-only five-category audit of a test suite for low-value or brittle tests. |
 
