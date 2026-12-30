@@ -1,7 +1,7 @@
 # crew
 
 crew is a personal, project-agnostic multi-agent framework for AI coding
-tools. It ships 45 role-based agents, 50 skills and 20 entry prompts, written
+tools. It ships 42 role-based agents, 50 skills and 20 entry prompts, written
 once as neutral markdown and rendered by `install.sh` into the native formats
 of Claude Code, Codex CLI, GitHub Copilot (Copilot CLI and the Copilot
 app) and Antigravity CLI (`agy`). Any other tool that reads `AGENTS.md` can use the
@@ -225,14 +225,11 @@ Tiers (fast, standard, deep) map to models, see Configuration. Gates return a
 
 | Agent | Purpose |
 |---|---|
-| ai-ml | LLM or ML integration: prompts, structured output, evals, cost control. |
 | api-designer | API and event contracts: schemas, errors, pagination, versioning. |
 | privacy-compliance | Consent, retention, erasure, audit logging, privacy impact notes (not legal advice). |
 | devsecops | CI/CD, container and infrastructure-as-code hardening, secret scanning. |
 | localization | Translation keys, message formats, locale formatting, right-to-left. |
-| rag | Retrieval-augmented generation: ingestion, chunking, embeddings, retrieval quality. |
 | search | Full-text search: mappings, queries, facets, ranking, autocomplete, relevance tests. |
-| analytics | Event taxonomy, tracking plan and consent-aware instrumentation. |
 | notifications | Email, push, SMS and in-app notifications: templates, delivery, preferences, retries. |
 
 ### Setup

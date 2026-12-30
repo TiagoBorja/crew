@@ -20,7 +20,7 @@ Checklist:
 
 Procedure:
 1. **Intake.** Read `.crew/context.md` and learnings. Confirm the country, the type of customer and the seller's legal identity. If the country is unknown, stop with STATUS: BLOCKED and ask. Never guess a jurisdiction.
-2. **Audit, read-only.** Check all 20 items against the code, and the running site when available. Delegate data, consent and third parties to agent:privacy-compliance, and add agent:analytics when tracking exists. Compare what the interface says with what the system does.
+2. **Audit, read-only.** Check all 20 items against the code, and the running site when available. Delegate data, consent, tracking and third parties to agent:privacy-compliance. Compare what the interface says with what the system does.
 3. **Law.** For each rule you rely on, cite the official source and the date you read it (skill:deep-research). Mark a rule `unverified` when you could not open the source.
 4. **Report and stop.** Give one table: item, state (`OK`, `GAP`, `N/A`, `UNKNOWN`), evidence (`path:line` or URL), risk (high, medium, low), proposed fix. Then list the questions only the owner can answer, one decision each with a recommendation. Wait for my approval of the items to fix.
 5. **Fix the approved items.** Plan small changes (skill:planning-blueprint), test first (skill:tdd-workflow), and follow the project's own component, text and branch rules. Use skill:ux-writing for notices and labels.

@@ -1,6 +1,6 @@
 # crew
 
-crew is a roster of 45 role-based engineering agents, 50 skills and 20 entry prompts that work the same way in Claude Code, Codex, GitHub Copilot and Antigravity CLI (`agy`). The agents split work into stages (clarity/intent, analyse, plan, implement, review gates, docs, report) and hand tasks to each other with a fixed handoff block. The guardrails in `guardrails/` (installed as `~/.crew/guardrails.md`) apply to every agent and override everything else in this file.
+crew is a roster of 42 role-based engineering agents, 50 skills and 20 entry prompts that work the same way in Claude Code, Codex, GitHub Copilot and Antigravity CLI (`agy`). The agents split work into stages (clarity/intent, analyse, plan, implement, review gates, docs, report) and hand tasks to each other with a fixed handoff block. The guardrails in `guardrails/` (installed as `~/.crew/guardrails.md`) apply to every agent and override everything else in this file.
 
 ## Rules
 
@@ -56,14 +56,11 @@ Tier is fast, standard or deep. Gate agents return a `VERDICT`. Agents marked `n
 | work-item-creator | fast | no | Analysis or a plan must be split into epics, stories and tasks; tracker writes need approval. |
 | debugger | deep | no | A failure has an unknown cause and needs root-cause diagnosis without a fix. |
 | ac-checker | standard | yes | Each acceptance criterion must be confirmed against the running result with evidence. |
-| ai-ml | deep | no | A task integrates an LLM or ML service: prompts, structured output, evals, cost control. |
 | api-designer | deep | no | An API or event contract is designed or changed: schemas, errors, pagination, versioning. |
 | privacy-compliance | deep | no | A change handles personal data: consent, retention, erasure, audit logging. |
 | devsecops | standard | no | CI/CD pipelines, container images, infrastructure code or secret scanning are built or hardened. |
 | localization | fast | no | A product becomes multilingual or has locale, plural, format or right-to-left issues. |
-| rag | deep | no | Retrieval-augmented generation is built or tuned: ingestion, chunking, embeddings, retrieval quality. |
 | search | standard | no | Full-text search is built or tuned: mappings, queries, facets, ranking, autocomplete. |
-| analytics | fast | no | Product analytics change: event taxonomy, tracking plan, consent-aware instrumentation. |
 | notifications | standard | no | Email, push, SMS or in-app notifications change: templates, delivery, preferences, retries. |
 | project-onboarding | standard | no | Work starts in an unfamiliar repo or `.crew/context.md` is missing or stale. |
 | clarity-panel | deep | no | A ticket or spec needs a multi-model WHITE/GREY/BLACK clarity check before planning. |
