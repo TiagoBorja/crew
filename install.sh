@@ -446,7 +446,7 @@ map_tools_agy() { # name capabilities reads_only : YAML flow list of agy tool na
                     if (!(kv[1] in has) || (ro == "true" && kv[1] == "edit")) continue
                     out = out (out == "" ? "" : ", ") kv[2] }
                 # these agents delegate to the other crew agents
-                if (name == "orchestrator" || name == "captain" || name == "clarity-panel") out = out ", invoke_subagent"
+                if (name == "orchestrator" || name == "captain") out = out ", invoke_subagent"
                 print "[" out "]" }'
 }
 

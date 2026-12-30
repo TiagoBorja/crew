@@ -6,7 +6,7 @@ tags: [testing]
 
 # Mutation testing
 
-A mutant is a small deliberate fault. If the tests stay green, it survived: they may not protect that behaviour. Add, strengthen and layer decisions follow skill:testing-strategy. Its mutation tiers say when to run this skill at all.
+A mutant is a small deliberate fault. If the tests stay green, it survived: they may not protect that behaviour. Add, strengthen and layer decisions follow skill:tdd-workflow.
 
 ## Campaign
 1. **Scope.** Changed lines and high-risk code first (money, auth, validation, state). Not the whole repository. Skip generated code, logging, plain data holders and bootstrap.
@@ -69,7 +69,7 @@ A test removed only to measure is never exported: `cleanup`, then a fresh `setup
 
 1. `check`. If the original changed, tell the user before you apply anything.
 2. `export`. List every path in the patch (`git apply --numstat`) for review: all must be tests, and a removal needs user approval. Then at the root of the original repository (from a subfolder `git apply` skips other paths silently): `git apply --check` and `git apply`.
-3. Run the tests in the original tree and write the results (skill:testing-strategy).
+3. Run the tests in the original tree and record the results in `.crew/testing/mutants.md`.
 4. `cleanup`. Run it also after a failure or a stop, but keep a copy of a patch that is not applied yet.
 
 ## Guarantees and limits
@@ -107,4 +107,4 @@ Do not trust your own "equivalent" call: try to write the killing input first.
 Strengthen before you add. Then prove the kill: the test fails with the mutant applied and passes with the code restored. One fault can fail many tests: count causes, not failures.
 
 ## Report
-Counts of killed, survived, uncovered, timed out and errors (timeouts and errors apart, never as killed); each survivor with location, class and action; commands run. Set no score target before a baseline exists. Compare scores only for the same mutators and scope. Store the result as skill:testing-strategy says.
+Counts of killed, survived, uncovered, timed out and errors (timeouts and errors apart, never as killed); each survivor with location, class and action; commands run. Set no score target before a baseline exists. Compare scores only for the same mutators and scope. Record the result in `.crew/testing/mutants.md`.

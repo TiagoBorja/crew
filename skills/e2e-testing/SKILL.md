@@ -7,7 +7,7 @@ tags: [testing, e2e]
 # End-to-end testing
 
 ## Scope
-- A good E2E test protects a meaningful user journey (sign in, core purchase or creation flow), business-critical behaviour or an integration boundary that a lower level cannot verify well. Everything else belongs in faster tests (skill:testing-strategy).
+- A good E2E test protects a meaningful user journey (sign in, core purchase or creation flow), business-critical behaviour or an integration boundary that a lower level cannot verify well. Everything else belongs in faster tests (skill:tdd-workflow).
 - A new E2E test meets this bar, ends at the business outcome and fails when you put the defect in.
 - Each test is one journey with one clear outcome. Keep them short and independent.
 - Prefer a small, reliable suite. Do not optimize for count, time or coverage at the cost of protection.

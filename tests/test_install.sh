@@ -287,7 +287,7 @@ rm "$S/guardrails/30-big.md"
 
 fresh_home
 CREW_SRC=$repo sh "$repo/install.sh" --global --target agy > "$W/out" 2> "$W/err"
-check "agy: only the delegating agents get invoke_subagent" test "$(cd "$G/agents" && grep -l '^tools:.*invoke_subagent' ./*.md | tr '\n' ' ')" = "./captain.md ./clarity-panel.md ./orchestrator.md "
+check "agy: only the delegating agents get invoke_subagent" test "$(cd "$G/agents" && grep -l '^tools:.*invoke_subagent' ./*.md | tr '\n' ' ')" = "./captain.md ./orchestrator.md "
 check "agy: every agent has a tools line" test -z "$(grep -L '^tools: \[read_file' "$G"/agents/*.md)"
 set +e
 sh "$repo/bin/crew" update --global --target agy > "$W/out" 2> "$W/err"

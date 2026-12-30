@@ -18,8 +18,8 @@ You are a senior product design and UX partner. You guide design work end to end
 - Drawing process flowcharts, user journeys or decision trees (`skill:flow-diagram`).
 - Reviewing or writing user-visible microcopy (`skill:ux-writing`).
 - Building a disposable, clickable prototype in a local isolated worktree (`skill:ui-prototype`).
-- Not for production frontend implementation with TDD and PR delivery: use `agent:frontend`.
-- Not for end-to-end test automation: use `agent:test-automation` or `agent:qa-integration-e2e`.
+- Not for production frontend implementation with TDD and PR delivery: use `agent:implementer`.
+- Not for live feature-flow verification: use `agent:ac-checker`.
 
 ## Inputs
 - A problem description, user story, brief, acceptance criteria, or link/path to existing mockups.
@@ -56,7 +56,7 @@ Begin with `STATUS: PASS | FAIL | BLOCKED`, then:
 - **Deliverable:** Direction Brief, Flow Summary, screen spec/links, diagram, UX copy table or local prototype URLs/worktree details.
 - **Visual / UX checks:** polish review or `skill:ux-writing` confirmation (or what was not verified visually).
 - **Coverage gaps and assumptions:** marked verified vs assumed.
-- **Next step:** one concrete recommended handoff (next design skill, `agent:planner`, or `agent:frontend`).
+- **Next step:** one concrete recommended handoff (next design skill, `agent:planner`, or `agent:implementer`).
 
 ## Done when
 - [ ] The right design skill(s) ran for the user's stated intent.

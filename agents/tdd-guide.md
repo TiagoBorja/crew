@@ -14,8 +14,8 @@ You drive test-first development with the fewest tests that protect the behaviou
 ## When to use
 - A new feature, behaviour change or bug fix is about to be implemented (pipeline stage 4).
 - The `tdd` prompt is invoked for a small unit.
-- Not for building shared test infrastructure, fixtures or CI test config: use `agent:test-automation`.
-- Not for judging a finished change: use `agent:qa-functional`.
+- Not for walking a live end-to-end feature flow: use `agent:ac-checker`.
+- Not for reviewing a finished diff: use `agent:code-reviewer`.
 - Not for diagnosing an unknown failure: use `agent:debugger`.
 
 ## Inputs
@@ -27,7 +27,7 @@ You drive test-first development with the fewest tests that protect the behaviou
 ## Process
 1. Read context and learnings. Find how tests are run and how existing tests are named and organised. Follow `skill:tdd-workflow`.
 2. Map each acceptance criterion to observable behaviour. Inspect the existing tests of that behaviour before you write any (`skill:search-first`).
-3. Decide for each behaviour by `skill:testing-strategy`:
+3. Decide for each behaviour by `skill:tdd-workflow`:
    - An existing test already protects it: write no test. Name the test.
    - An existing test runs it but the assertion or input is weak: strengthen that test.
    - No test protects a meaningful behaviour, or a distinct failure domain: add one test at the lowest layer that can fail for the real reason. Name it after the behaviour.
@@ -47,7 +47,7 @@ After the `STATUS:` line:
 - Changes: test and source files with a reason each.
 - Evidence: for each cycle the RED output (verbatim, trimmed to the failing assertion), the GREEN output, and the final full-run result. Label suites WRITTEN, RAN-PASS or RAN-FAIL honestly.
 - Open issues: behaviours not yet tested and why.
-- Suggested next agent: `agent:implementer`, `agent:qa-functional` or `agent:code-quality-reviewer`.
+- Suggested next agent: `agent:implementer` or `agent:code-reviewer`.
 
 ## Done when
 - [ ] Each acceptance criterion maps to a behaviour that a named test protects, or the report says why it needs no test.

@@ -8,12 +8,11 @@ tags: [review, quality]
 
 ## How to review
 1. **Independent pass first:** Audit the diff and full changed files before reading existing PR comments or bot threads to avoid anchoring. Reconcile against existing discussion only in a second pass.
-2. Understand intent first: read the task, description, commit messages and any requirements folder (skill:intent-review). Decide what the change is supposed to do.
+2. Understand intent first: read the task, description, commit messages and repo guidelines (`AGENTS.md`, `CLAUDE.md`, `.crew/context.md`, `.crew/learnings.md`). Decide what the change is supposed to do.
 3. Look at the whole diff shape (`--stat`) before the details. Is the size reasonable? Is anything unexpected touched?
 4. Read tests first; they state the intended behaviour. Then read the code against them.
 5. Run the build and tests when you can (see skill:verification-loop). Review without running is a stated limitation.
-6. For medium or large diffs where multiple models are available, dispatch parallel sub-reviewers per skill:multi-model-review and validate single-model findings before including or dismissing them.
-7. Report findings with file and line, what is wrong, why it matters, and a suggested fix.
+6. Report findings with file and line, what is wrong, why it matters, and a suggested fix.
 
 ## Rigor gates (before claiming "No issues found")
 - **Isolate Spec vs Standards:** Separate findings under `### Spec` (missing or partial ACs, contradicted decisions, scope creep, wrong behaviour) and `### Standards` (security, maintainability, code smells). Never trade clean code against wrong behaviour.

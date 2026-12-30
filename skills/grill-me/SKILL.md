@@ -14,7 +14,7 @@ Interview the user relentlessly about an unsettled idea, feature, architecture c
 - Before planning (`agent:planner` or `agent:orchestrator`) when scope, edge cases or trade-offs are still open.
 - Before splitting work items (`agent:work-item-creator`) from a rough idea.
 - Whenever the user asks to "grill me on X", "challenge this plan" or "stress-test this design".
-- **Skip when:** the user says `"skip grilling"` or `"just plan"`, or a confirmed `00-clarity.md` / `00-intent.md` already settles every open decision.
+- **Skip when:** the user says `"skip grilling"` or `"just plan"`, or every open decision is already settled.
 
 ## Interview loop
 ### 1. Map the design tree
@@ -46,10 +46,6 @@ When every branch is settled:
 2. Ask the user to confirm before moving to the next stage.
 
 ## Handoffs after confirmation
-- **Implementation plan:** Hand off to `agent:planner` (and `skill:intent-spec` if `00-intent.md` is needed).
+- **Implementation plan:** Hand off to `agent:planner`.
 - **Backlog breakdown:** Hand off to `agent:work-item-creator`.
 - **Lasting design trade-off:** Record with `skill:adr` via `agent:architect`.
-
-## Compatibility with overlapping skills
-- `skill:requirement-clarity` (`agent:clarity-panel`) audits an *existing ticket or spec* across multiple independent models; `skill:grill-me` interviews *the user* interactively to settle open decisions. Do not re-ask items already confirmed in `00-clarity.md`.
-- `skill:intent-spec` records the validated contract in `00-intent.md`; `skill:grill-me` runs upstream so `00-intent.md` starts clean.

@@ -1,7 +1,7 @@
 ---
 name: refactor
 description: Behaviour-preserving cleanup of a given area, removing dead code and duplication in small verified steps. Use when code needs tidying without changing what it does.
-agent: refactor-cleaner
+agent: implementer
 argument_hint: <files, module or area to clean up, and the goal>
 ---
 

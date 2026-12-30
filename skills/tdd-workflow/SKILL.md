@@ -14,7 +14,7 @@ tags: [testing, process]
 
 ## Choosing the next test
 - If no behaviour is missing, say so. Practise only in a throwaway copy. Never invent a requirement.
-- Before a new test, look for an existing test of this behaviour. If it gives enough protection, add no test. Otherwise strengthen or add, and choose the layer, by skill:testing-strategy.
+- Before a new test, look for an existing test of this behaviour. If it gives enough protection, add no test. Otherwise strengthen or add one at the lowest layer that can fail for the real reason.
 - Start with the simplest case. Add boundary and error cases only where the risk justifies them; there is no quota.
 - One behaviour per test. If the test name needs "and", split it.
 - Prefer testing through the public interface. Test internals only when they carry real logic that is hard to reach otherwise.

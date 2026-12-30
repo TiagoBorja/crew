@@ -1,7 +1,7 @@
 # crew
 
 crew is a personal, project-agnostic multi-agent framework for AI coding
-tools. It ships 42 role-based agents, 50 skills and 20 entry prompts, written
+tools. It ships 20 role-based agents, 32 skills and 15 entry prompts, written
 once as neutral markdown and rendered by `install.sh` into the native formats
 of Claude Code, Codex CLI, GitHub Copilot (Copilot CLI and the Copilot
 app) and Antigravity CLI (`agy`). Any other tool that reads `AGENTS.md` can use the
@@ -10,7 +10,7 @@ same roles inline. Agents are stack-neutral; project facts live in
 
 crew is not related to CrewAI.
 
-Status: 0.2.0. See `CHANGELOG.md` for verified integrations and known limitations.
+Status: 0.3.0. See `CHANGELOG.md` for verified integrations and known limitations.
 
 ## Quick start
 
@@ -185,96 +185,60 @@ Tiers (fast, standard, deep) map to models, see Configuration. Gates return a
 | Agent | Purpose |
 |---|---|
 | captain | Default front-door entry point: classifies intent, applies project context/learnings, routes to specialists or `orchestrator`. |
-| orchestrator | Entry point for multi-step work: plans the route, sends handoffs, enforces gates, assembles the result. |
+| orchestrator | Entry point for multi-step work: plans the route, sends handoffs, enforces gates and assembles the final summary. |
 | architect | System design, trade-offs, interface and technology decisions, ADRs. |
-| planner | Turns an objective into ordered tasks with owners, file scopes and acceptance checks. |
-| analyser | Impact analysis: affected modules, callers, data, tests and blast radius. |
-| implementer | Test-first implementation of one assigned task inside its file scope. |
-| code-quality-reviewer | Gate on maintainability, readability, structure and test quality. |
-| security-reviewer | Gate on vulnerabilities, secrets, injection, authorisation and unsafe dependencies. |
-| deployer | Runs a deployment the user explicitly approved, with smoke test and rollback plan. |
-| session-reporter | Factual report of a run: stages, evidence, verdicts, open items, proposed learnings. |
+| planner | Maps impact/blast radius and turns an objective into ordered tasks with owners, skills, file scopes and acceptance checks. |
+| implementer | Skill-driven, test-first implementation of one assigned task (backend, frontend, database, API, container or cleanup) inside its file scope. |
+| code-reviewer | Unified review gate: repo guidelines (`AGENTS.md`, `CLAUDE.md`, learnings), simplification, dead code, silent failures, correctness, tests and security basics. |
+| ac-checker | Feature-flow verification gate: walks the actual running feature end to end (UI, API, error/edge paths) against criteria with live evidence. |
 
-### Engineering
+### Engineering & Domain
 
 | Agent | Purpose |
 |---|---|
-| backend | Server-side handlers, services, jobs and integrations, test-first. |
-| frontend | UI components, state, styling and accessibility, test-first. |
-| database | Schemas, reversible migrations, queries and backfills. |
 | database-reviewer | Gate on migrations, queries and schema changes: data safety, locking, performance. |
-| code-reviewer | General on-request review of a diff or ref range, with a verdict. |
-| build-fixer | Gets a broken build, type-check or lint step green with minimal edits. |
-| refactor-cleaner | Removes dead code and duplication with behaviour unchanged. |
-| silent-failure-hunter | Finds swallowed errors, misleading fallbacks and lost context. |
-| performance-optimizer | Profiles and fixes latency, memory, query and bundle-size problems. |
-| dependency-auditor | Audits dependencies for vulnerabilities, licences, pinning and staleness. |
-| docs | READMEs, API docs, ADRs, changelogs and runbooks that match the code. |
-| mutation-hunter | Runs mutation campaigns and strengthens tests against surviving mutants. |
-| tdd-guide | Writes the failing test first where existing tests do not protect the behaviour; red, green, refactor. |
-| test-automation | Fixtures, helpers, test data, CI test configuration, flaky-test repair. |
 | contract-testing | Gate on API and event contract compatibility between producers and consumers. |
-| qa-functional | Gate: runs unit and functional tests and checks acceptance criteria. |
-| qa-integration-e2e | Gate: runs integration and end-to-end tests against real components. |
-| qa-performance | Gate: checks performance budgets and benchmarks against a baseline. |
-| work-item-creator | Epics, stories and tasks with acceptance criteria, as markdown. |
+| tdd-guide | Writes the failing test first where existing tests do not protect the behaviour; red, green, refactor. |
+| mutation-hunter | Runs mutation campaigns and strengthens tests against surviving mutants. |
 | debugger | Diagnoses a failure to its root cause without fixing it. |
-| ac-checker | Gate: verifies each acceptance criterion against the running result with evidence. |
-
-### Domain
-
-| Agent | Purpose |
-|---|---|
-| api-designer | API and event contracts: schemas, errors, pagination, versioning. |
+| build-fixer | Gets a broken build, type-check or lint step green with minimal edits. |
+| performance-optimizer | Profiles and fixes latency, memory, query and bundle-size problems. |
 | privacy-compliance | Consent, retention, erasure, audit logging, privacy impact notes (not legal advice). |
 | devsecops | CI/CD, container and infrastructure-as-code hardening, secret scanning. |
-| localization | Translation keys, message formats, locale formatting, right-to-left. |
-| search | Full-text search: mappings, queries, facets, ranking, autocomplete, relevance tests. |
-| notifications | Email, push, SMS and in-app notifications: templates, delivery, preferences, retries. |
+| docs | READMEs, API docs, ADRs, changelogs and runbooks that match the code. |
+| work-item-creator | Epics, stories and tasks with acceptance criteria, as markdown. |
 
-### Setup
+### Setup & Design
 
 | Agent | Purpose |
 |---|---|
 | project-onboarding | Inspects a repository, writes `.crew/context.md`, proposes initial learnings. |
-| clarity-panel | Multi-model WHITE/GREY/BLACK requirement clarity check with independent readers and code evidence. |
-| clarity-reader | Independent panel reader that interprets a repo-safe requirement snapshot without seeing code. |
-| clarity-code-evidence | Traces GREY and BLACK clarity items through code to gather `path:line` evidence and suggested answers. |
 | design-ops | Product design and UX partner: interaction patterns, user flows, visual mockups, diagrams, UX copy and local prototypes. |
 
 ## Skills and prompts
 
-Skills: `adr`, `advisor-checkpoint`, `agent-retro`, `agentic-engineering`,
-`api-design`, `code-review-checklist`, `codebase-architecture`,
-`continuous-agent-loop`, `database-migrations`, `debugging`, `deep-research`,
-`definition-of-ready-done`, `docker`, `docs-style`, `e2e-gap-discovery`,
-`e2e-testing`, `flow-builder`, `flow-diagram`, `git-workflow`, `grill-me`,
-`intent-review`, `intent-spec`, `lang-java`, `lang-python`, `lang-typescript`,
-`model-selection`, `multi-model-review`, `mutation-testing`, `pattern-exploration`, `pipeline-artifacts`,
-`planning-blueprint`, `pr-code-review`, `requirement-clarity`,
-`runbook-generator`, `scaffold-generator`, `search-first`,
-`security-checklist`, `session-handoff`, `skill-intake`, `skip-the-essay`,
-`ste`, `tdd-workflow`, `test-audit`, `test-performance`, `testing-strategy`, `ui-canvas-design`, `ui-debugging`,
-`ui-prototype`, `ux-writing`, `verification-loop`.
+Skills: `adr`, `api-design`, `code-review-checklist`, `codebase-architecture`,
+`database-migrations`, `debugging`, `definition-of-ready-done`, `docker`,
+`e2e-gap-discovery`, `e2e-testing`, `flow-builder`, `flow-diagram`,
+`git-workflow`, `grill-me`, `lang-java`, `lang-typescript`, `model-selection`,
+`mutation-testing`, `pattern-exploration`, `planning-blueprint`, `search-first`,
+`security-checklist`, `skill-intake`, `skip-the-essay`, `ste`, `tdd-workflow`,
+`test-audit`, `ui-canvas-design`, `ui-debugging`, `ui-prototype`, `ux-writing`,
+`verification-loop`.
 
 Prompts:
 
 | Prompt | Purpose |
 |---|---|
-| advisor | Read-only deep-tier second-opinion checkpoint with verbatim evidence. |
 | arch-review | YAGNI-scoped architectural debt audit and deep-module review. |
 | bugfix | Reproduce with a failing test, find the root cause, fix minimally, verify, review. |
-| clarity | Run the multi-model WHITE/GREY/BLACK requirement clarity panel. |
 | design | Run product design and UX workflows (patterns, flows, mockups, diagrams, copy, prototypes). |
 | diagnose | Six-phase read-only root-cause bug diagnosis without editing source files. |
-| feature | Full delivery pipeline for a new feature, from intake to report. |
+| feature | Full delivery pipeline for a new feature, from intake to final summary. |
 | grill-me | Stateless design-tree interview one decision at a time before planning. |
-| handoff | Save or restore a compact 20-30 line working-context handoff checkpoint. |
-| legal-check | Audit a public site for legal, privacy, consumer and accessibility gaps, then fix the approved ones. |
 | mutation | Mutation campaign on changed or risky code, with survivor triage. |
 | onboard | Create or refresh `.crew/context.md` for the current repository. |
 | refactor | Behaviour-preserving cleanup in small verified steps. |
-| retro | Seven-category read-only retrospective of the AI engineering environment. |
 | review | Review the working-tree diff or a ref range, findings by severity plus verdict. |
 | review-learnings | Audit, deduplicate and prune `.crew/learnings.md` and `~/.crew/learnings.md`. |
 | skill-intake | Evaluate, audit overlap, adapt and plan a new skill, agent or prompt for crew. |

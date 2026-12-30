@@ -1,6 +1,6 @@
 # crew
 
-crew is a roster of 42 role-based engineering agents, 50 skills and 20 entry prompts that work the same way in Claude Code, Codex, GitHub Copilot and Antigravity CLI (`agy`). The agents split work into stages (clarity/intent, analyse, plan, implement, review gates, docs, report) and hand tasks to each other with a fixed handoff block. The guardrails in `guardrails/` (installed as `~/.crew/guardrails.md`) apply to every agent and override everything else in this file.
+crew is a roster of 20 role-based engineering agents, 32 skills and 15 entry prompts that work the same way in Claude Code, Codex, GitHub Copilot and Antigravity CLI (`agy`). The agents split work into stages (plan, implement, review and flow-verification gates, docs, summary) and hand tasks to each other with a fixed handoff block. The guardrails in `guardrails/` (installed as `~/.crew/guardrails.md`) apply to every agent and override everything else in this file.
 
 ## Rules
 
@@ -26,46 +26,24 @@ Tier is fast, standard or deep. Gate agents return a `VERDICT`. Agents marked `n
 | agent | tier | gate | use when |
 |---|---|---|---|
 | captain | deep | no | Default front-door entry point: classifies intent, applies context/learnings, routes to specialists or `orchestrator`. |
-| orchestrator | deep | no | A task needs several stages or agents and someone must route, hand off, enforce gates and assemble the result. |
+| orchestrator | deep | no | A task needs several stages or agents and someone must route, hand off, enforce gates and assemble the final summary. |
 | architect | deep | no | A design decision, boundary change, technology choice or ADR is needed before planning. |
-| planner | deep | no | Agreed work must become ordered tasks with owners, file scopes and acceptance checks. |
-| analyser | standard | no | You need the impact and blast radius of a change before planning or building. |
-| implementer | standard | no | A planned task is ready to build and no domain specialist fits better. |
-| code-quality-reviewer | standard | yes | Implementation is done and needs an independent maintainability and test-quality verdict. |
-| security-reviewer | deep | yes | A diff needs an independent security verdict, especially input handling, auth, data or new dependencies. |
-| deployer | standard | no | The user explicitly asked for a deployment and approved the exact action. Never part of a normal run. |
-| session-reporter | fast | no | A finished or stopped run needs a factual report of stages, evidence, verdicts and open items. |
-| backend | standard | no | Server-side behaviour changes: handlers, services, jobs, integrations. |
-| frontend | standard | no | Client UI changes: components, state, styling, accessibility. |
-| database | standard | no | Tables, indexes, constraints, queries, migrations or backfills change. |
+| planner | deep | no | Impact/blast radius must be mapped and agreed work split into ordered tasks with owners, skills, file scopes and checks. |
+| implementer | standard | no | A planned backend, frontend, database, API, container or cleanup task is ready to build, guided by the skills and repo guidelines in the handoff. |
 | database-reviewer | standard | yes | A diff touches migrations, schema, indexes or queries and needs a data-safety verdict before merge. |
-| code-reviewer | standard | yes | The user asks for a general review of a diff or ref range outside the full pipeline. |
+| code-reviewer | standard | yes | Unified review gate: checks repo guidelines (`AGENTS.md`, `CLAUDE.md`, learnings), simplification, dead code, silent failures, correctness, tests and security basics. |
 | build-fixer | fast | no | Compilation, type-check, dependency resolution or lint fails and the goal is just to get green. |
-| refactor-cleaner | standard | no | Dead code or duplication must be removed in a bounded area with behaviour unchanged. |
-| silent-failure-hunter | standard | no | Code or a diff should be audited for swallowed errors and misleading fallbacks. |
 | performance-optimizer | deep | no | Something is too slow or too large and the cause must be found by profiling. |
-| dependency-auditor | standard | no | Third-party packages are added, updated or reviewed for vulnerabilities, licences and staleness. |
 | docs | fast | no | A change is user-visible or documentation is missing or stale. |
 | mutation-hunter | standard | no | Tests must be proven to detect regressions. |
 | tdd-guide | standard | no | Starting a feature or fix and the failing test must come first. |
-| test-automation | standard | no | Tests are slow, flaky or lack shared fixtures, helpers or CI test configuration. |
 | contract-testing | standard | yes | A schema, endpoint, message format or error model changed and compatibility must be checked. |
-| qa-functional | standard | yes | Implementation is done and needs independent unit and functional verification against the criteria. |
-| qa-integration-e2e | standard | yes | A change crosses module, service or data-store boundaries or alters a user-facing flow. |
-| qa-performance | standard | yes | A change may affect speed or resource use and budgets must be checked against a baseline. |
 | work-item-creator | fast | no | Analysis or a plan must be split into epics, stories and tasks; tracker writes need approval. |
 | debugger | deep | no | A failure has an unknown cause and needs root-cause diagnosis without a fix. |
-| ac-checker | standard | yes | Each acceptance criterion must be confirmed against the running result with evidence. |
-| api-designer | deep | no | An API or event contract is designed or changed: schemas, errors, pagination, versioning. |
+| ac-checker | standard | yes | Feature-flow verification gate: walks the actual running feature end to end (UI, API, error/edge paths) against criteria with live evidence. |
 | privacy-compliance | deep | no | A change handles personal data: consent, retention, erasure, audit logging. |
 | devsecops | standard | no | CI/CD pipelines, container images, infrastructure code or secret scanning are built or hardened. |
-| localization | fast | no | A product becomes multilingual or has locale, plural, format or right-to-left issues. |
-| search | standard | no | Full-text search is built or tuned: mappings, queries, facets, ranking, autocomplete. |
-| notifications | standard | no | Email, push, SMS or in-app notifications change: templates, delivery, preferences, retries. |
 | project-onboarding | standard | no | Work starts in an unfamiliar repo or `.crew/context.md` is missing or stale. |
-| clarity-panel | deep | no | A ticket or spec needs a multi-model WHITE/GREY/BLACK clarity check before planning. |
-| clarity-reader | standard | no | Dispatched by `clarity-panel` to interpret a repo-safe snapshot independently (no code). |
-| clarity-code-evidence | standard | no | Dispatched by `clarity-panel` to trace GREY/BLACK items in code for `path:line` evidence. |
 | design-ops | standard | no | Product design and UX: interaction patterns, user flows, mockups, diagrams, UX copy and local prototypes. |
 
 ## Skills
@@ -73,57 +51,39 @@ Tier is fast, standard or deep. Gate agents return a `VERDICT`. Agents marked `n
 | skill | purpose |
 |---|---|
 | adr | Architecture decision record template and when to write one. |
-| advisor-checkpoint | Read-only deep-tier second opinion with verbatim evidence before risky changes. |
-| agent-retro | Seven-category AI-environment retrospective separating lint checks from prose rules. |
-| agentic-engineering | Evals-first autonomous engineering, 15-minute units, tiering and AI-code review. |
 | api-design | Resource modelling, errors, pagination, versioning and compatibility for APIs and events. |
 | code-review-checklist | Diff review checklist with Spec vs Standards split, 4 regression checks and severity tags. |
 | codebase-architecture | YAGNI hot-spot survey, Ousterhout deep-module criteria, Design It Twice and ADR gate. |
-| continuous-agent-loop | Bounded loop patterns (sequential, parallel, PR loop, RFC/DAG) and failure recovery. |
 | database-migrations | Reversible, low-downtime migrations and safe backfills. |
 | debugging | Six-phase root-cause protocol: red-loop gate, minimise, hypothesise, bisect, confirm. |
-| deep-research | Multi-source research with citations and explicit confidence. |
 | definition-of-ready-done | Stack-neutral Definition of Ready (pre-build) and Definition of Done (pre-report). |
 | docker | Image hygiene, multi-stage builds, compose and container security basics. |
-| docs-style | Google developer documentation style plus ASD-STE100 rules for technical docs. |
 | e2e-gap-discovery | Six-phase audit comparing an E2E suite against live user flows to close coverage gaps. |
 | e2e-testing | Stable selectors, test data, waiting strategy and flake control. |
 | flow-builder | Turn user stories and existing mockups into user journeys with AC coverage and gap reports. |
 | flow-diagram | Fixed visual system for flowcharts and process maps in HTML/SVG or Mermaid. |
 | git-workflow | Branches, small commits, safe rebasing; no pushes or rewrites without approval. |
 | grill-me | Stateless design-tree interview one decision at a time with recommendations before planning. |
-| intent-review | Five-check review comparing diffs against committed requirements (`intent.md`, `decisions.md`). |
-| intent-spec | Repo-safe IntentSpec v1.2 (`00-intent.md`) capturing objective, outcomes and scope. |
 | lang-java | Build, test, idioms and pitfalls for Java projects. |
-| lang-python | Packaging, environments, typing and testing for Python projects. |
 | lang-typescript | Strict typing, exhaustive unions, branded IDs, tooling and testing for TypeScript. |
 | model-selection | Model-agnostic tier rubric (`fast`, `standard`, `deep`), escalation and config mapping. |
-| multi-model-review | Parallel multi-model sub-reviewers, aggregation tags and single-model validation. |
 | mutation-testing | Mutation campaign and survivor triage. |
 | pattern-exploration | Conversation-first exploration of 2-3 distinct interaction patterns and trade-offs. |
-| pipeline-artifacts | Local gitignored session artifacts, stage log (`agent-log.jsonl`) and learning protocol. |
 | planning-blueprint | Ordered task template with context briefs, invariants, scopes and acceptance checks. |
-| pr-code-review | Mission-based parallel PR review using existing crew specialists on author lines only. |
-| requirement-clarity | Multi-model WHITE/GREY/BLACK requirement clarity workflow with code evidence. |
-| runbook-generator | Scan error handling, logging and dependencies to generate operational runbooks. |
-| scaffold-generator | Extract real codebase conventions to generate stack-matched scaffolding templates. |
 | search-first | Look for existing code and libraries before writing anything new. |
 | security-checklist | Input validation, injection, authn/authz, secrets, dependencies, logging. |
-| session-handoff | Compact 20-30 line pointer-only handoff checkpoint and phase-boundary reset guide. |
 | skill-intake | Five-phase workflow to evaluate, audit overlap, adapt and add new crew capabilities. |
 | skip-the-essay | Action-first, scannable user replies: lead with answer, cap lists to 5, cut filler. |
 | ste | House rules for Simplified Technical English: short, plain, one-meaning text. |
 | tdd-workflow | Red-green-refactor loop, seam confirmation, test anti-patterns and what counts as proof. |
 | test-audit | Report-only 5-category audit to spot tautological, mock-heavy or duplicate tests. |
-| test-performance | Faster tests, same protection. |
-| testing-strategy | Which tests to keep, their layer and review rubric. |
 | ui-canvas-design | Design screens/mockups (Exploration or Direct mode) with 11 visual craft principles. |
 | ui-debugging | Live Playwright UI debugging: UI-first, a11y snapshots, read-only discipline, disposable data. |
 | ui-prototype | Clickable disposable prototypes inside the real frontend app via isolated local worktrees. |
 | ux-writing | Style guide for user-visible UI copy: case, punctuation, errors, empty states, confirmations. |
 | verification-loop | Ordered build, test, lint and run sequence to finish before reporting PASS. |
 
-Entry prompts: `advisor`, `arch-review`, `bugfix`, `clarity`, `design`, `diagnose`, `feature`, `grill-me`, `handoff`, `legal-check`, `mutation`, `onboard`, `refactor`, `retro`, `review`, `review-learnings`, `skill-intake`, `sweep`, `tdd`, `test-audit`. Claude Code exposes them as `/crew:<name>`; Codex installs them as prompts; Copilot and agy install them as skills named `crew-<name>`.
+Entry prompts: `arch-review`, `bugfix`, `design`, `diagnose`, `feature`, `grill-me`, `mutation`, `onboard`, `refactor`, `review`, `review-learnings`, `skill-intake`, `sweep`, `tdd`, `test-audit`. Claude Code exposes them as `/crew:<name>`; Codex installs them as prompts; Copilot and agy install them as skills named `crew-<name>`.
 
 ## Paths
 

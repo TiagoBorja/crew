@@ -1,7 +1,7 @@
 ---
 name: sweep
 description: Repo-wide best-practices sweep executed directly in fast/low-effort module batches with targeted tests, followed by one full verification and one final crew review gate pass at the end. Use for large mechanical audits across many files or modules.
-agent: refactor-cleaner
+agent: implementer
 argument_hint: <target modules or repo scope, and the docs or standards to apply>
 ---
 
@@ -19,5 +19,5 @@ Procedure:
    - Do not spawn review subagents or full-suite runs between batches.
    - Never alter applied database migrations, weaken architecture tests, add dependencies or change business rules without asking.
 3. **Final verification.** After all batches finish, run the full build, lint and test suite (`skill:verification-loop`) and quote the real results.
-4. **One final review gate pass.** Run `agent:code-quality-reviewer` and `agent:security-reviewer` once over the full diff. Fix any `[critical]` or `[major]` finding and re-verify.
+4. **One final review gate pass.** Run `agent:code-reviewer` once over the full diff. Fix any `[critical]` or `[major]` finding and re-verify.
 5. **Report.** Summarise changes per module, dead code removed, verification output, gate verdicts and any proposed learnings. Do not commit or push until approved.
