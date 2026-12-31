@@ -29,13 +29,14 @@ Propose **2-3 genuinely different directions** (different in interaction structu
 - **States and edge cases:** empty, loading, error, partial data, permission-restricted.
 - **Trade-offs:** when it wins and when it breaks.
 
-Hold real-product references until the user asks; when asked, give 2-3 concrete flows and mark them "verify — UIs change".
+Hold real-product references until the user asks; when the user wants structured external visual/UX reference research and codebase feasibility mapping, hand off to `skill:design-research`. When asked for quick examples here, give 2-3 concrete flows and mark them "verify — UIs change".
 
 ### 3. Converge
 Recommend one direction (or hybrid) with a short rationale. Iterate until the user picks, keeping a running list of confirmed decisions and open questions.
 
 ### 4. Direction brief
 Once settled, write a concise Direction Brief (problem framing, chosen pattern, flow steps, components, validation rules, states, UX copy notes per `skill:ux-writing`, open questions) and offer next steps:
+- **Research visual references and map to the codebase:** `skill:design-research`
 - **Mock up screens:** `skill:ui-canvas-design`
 - **Build a clickable throwaway prototype:** `skill:ui-prototype`
 - **Map full journeys and acceptance coverage:** `skill:flow-builder` or `skill:flow-diagram`

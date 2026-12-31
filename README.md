@@ -1,7 +1,7 @@
 # crew
 
 crew is a personal, project-agnostic multi-agent framework for AI coding
-tools. It ships 20 role-based agents, 32 skills and 15 entry prompts, written
+tools. It ships 20 role-based agents, 33 skills and 16 entry prompts, written
 once as neutral markdown and rendered by `install.sh` into the native formats
 of Claude Code, Codex CLI, GitHub Copilot (Copilot CLI and the Copilot
 app) and Antigravity CLI (`agy`). Any other tool that reads `AGENTS.md` can use the
@@ -218,8 +218,8 @@ Tiers (fast, standard, deep) map to models, see Configuration. Gates return a
 ## Skills and prompts
 
 Skills: `adr`, `api-design`, `code-review-checklist`, `codebase-architecture`,
-`database-migrations`, `debugging`, `definition-of-ready-done`, `docker`,
-`e2e-gap-discovery`, `e2e-testing`, `flow-builder`, `flow-diagram`,
+`database-migrations`, `debugging`, `definition-of-ready-done`, `design-research`,
+`docker`, `e2e-gap-discovery`, `e2e-testing`, `flow-builder`, `flow-diagram`,
 `git-workflow`, `grill-me`, `lang-java`, `lang-typescript`, `model-selection`,
 `mutation-testing`, `pattern-exploration`, `planning-blueprint`, `search-first`,
 `security-checklist`, `skill-intake`, `skip-the-essay`, `ste`, `tdd-workflow`,
@@ -233,6 +233,7 @@ Prompts:
 | arch-review | YAGNI-scoped architectural debt audit and deep-module review. |
 | bugfix | Reproduce with a failing test, find the root cause, fix minimally, verify, review. |
 | design | Run product design and UX workflows (patterns, flows, mockups, diagrams, copy, prototypes). |
+| design-research | End-to-end Design Research -> Analysis -> Technical Mapping -> Implementation (`ANALYSIS_ONLY` or `IMPLEMENT`). |
 | diagnose | Six-phase read-only root-cause bug diagnosis without editing source files. |
 | feature | Full delivery pipeline for a new feature, from intake to final summary. |
 | grill-me | Stateless design-tree interview one decision at a time before planning. |
