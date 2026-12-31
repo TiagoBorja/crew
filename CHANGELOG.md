@@ -5,6 +5,9 @@ The format follows Keep a Changelog; versions follow semantic versioning.
 
 ## [Unreleased]
 
+### Added
+- `design-research` skill and `design-research` entry prompt: adaptive plain-language feel/direction discovery (zero design jargon), structured external UI/UX reference research (5-10 curated references with anti-fabrication rules), 13-dimension comparative analysis, mandatory standalone HTML mockups outside the project tree with a per-part refinement loop, a strict 100%-clarity gate before touching project code, codebase feasibility mapping and `ANALYSIS_ONLY | IMPLEMENT` workflow wired through `orchestrator` and `design-ops`.
+
 ## [0.3.0] - 2026-10-16
 
 ### Changed

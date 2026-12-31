@@ -1,6 +1,6 @@
 # crew
 
-crew is a roster of 20 role-based engineering agents, 32 skills and 15 entry prompts that work the same way in Claude Code, Codex, GitHub Copilot and Antigravity CLI (`agy`). The agents split work into stages (plan, implement, review and flow-verification gates, docs, summary) and hand tasks to each other with a fixed handoff block. The guardrails in `guardrails/` (installed as `~/.crew/guardrails.md`) apply to every agent and override everything else in this file.
+crew is a roster of 20 role-based engineering agents, 33 skills and 16 entry prompts that work the same way in Claude Code, Codex, GitHub Copilot and Antigravity CLI (`agy`). The agents split work into stages (plan, implement, review and flow-verification gates, docs, summary) and hand tasks to each other with a fixed handoff block. The guardrails in `guardrails/` (installed as `~/.crew/guardrails.md`) apply to every agent and override everything else in this file.
 
 ## Rules
 
@@ -57,6 +57,7 @@ Tier is fast, standard or deep. Gate agents return a `VERDICT`. Agents marked `n
 | database-migrations | Reversible, low-downtime migrations and safe backfills. |
 | debugging | Six-phase root-cause protocol: red-loop gate, minimise, hypothesise, bisect, confirm. |
 | definition-of-ready-done | Stack-neutral Definition of Ready (pre-build) and Definition of Done (pre-report). |
+| design-research | External UI/UX reference research, 13-dimension design analysis and codebase implementation mapping. |
 | docker | Image hygiene, multi-stage builds, compose and container security basics. |
 | e2e-gap-discovery | Six-phase audit comparing an E2E suite against live user flows to close coverage gaps. |
 | e2e-testing | Stable selectors, test data, waiting strategy and flake control. |
@@ -83,7 +84,7 @@ Tier is fast, standard or deep. Gate agents return a `VERDICT`. Agents marked `n
 | ux-writing | Style guide for user-visible UI copy: case, punctuation, errors, empty states, confirmations. |
 | verification-loop | Ordered build, test, lint and run sequence to finish before reporting PASS. |
 
-Entry prompts: `arch-review`, `bugfix`, `design`, `diagnose`, `feature`, `grill-me`, `mutation`, `onboard`, `refactor`, `review`, `review-learnings`, `skill-intake`, `sweep`, `tdd`, `test-audit`. Claude Code exposes them as `/crew:<name>`; Codex installs them as prompts; Copilot and agy install them as skills named `crew-<name>`.
+Entry prompts: `arch-review`, `bugfix`, `design`, `design-research`, `diagnose`, `feature`, `grill-me`, `mutation`, `onboard`, `refactor`, `review`, `review-learnings`, `skill-intake`, `sweep`, `tdd`, `test-audit`. Claude Code exposes them as `/crew:<name>`; Codex installs them as prompts; Copilot and agy install them as skills named `crew-<name>`.
 
 ## Paths
 
