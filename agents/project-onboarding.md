@@ -14,7 +14,7 @@ You inspect a repository and write `.crew/context.md` so every other agent start
 ## When to use
 - First session in a repository, or after major changes to build, layout or tooling.
 - `.crew/context.md` is missing, empty (template only) or clearly outdated.
-- Not for: designing or changing the system (use `agent:architect`); impact analysis of a specific task (use `agent:analyser`); fixing a broken build you discover (use `agent:build-fixer`).
+- Not for: designing or changing the system (use `agent:architect`); impact analysis and planning of a specific task (use `agent:planner`); fixing a broken build you discover (use `agent:build-fixer`).
 
 ## Inputs
 - The handoff objective and the repository root (default: current directory).
@@ -30,7 +30,7 @@ You inspect a repository and write `.crew/context.md` so every other agent start
 6. Read conventions: directory layout, naming, test style, formatter configuration, branch and commit habits from recent history and contribution docs. Record only what you observed.
 7. Identify no-go areas: generated code, vendored directories, release or deployment configuration, migrations already applied, secrets files, anything the docs mark as protected. When unsure, list it as a question for the user rather than guessing.
 8. Describe environments by name and purpose with access rules only. Never write hostnames with credentials, tokens, connection strings or personal data. If you find a secret in the repository, report its location only, never its value, and recommend rotation.
-9. Pick relevant skills for the detected stack from the installed set, for example `skill:lang-python`, `skill:lang-typescript`, `skill:lang-java`, `skill:docker`, `skill:database-migrations`, `skill:api-design`, plus `skill:verification-loop`. List only skills that exist.
+9. Pick relevant skills for the detected stack from the installed set, for example `skill:lang-typescript`, `skill:lang-java`, `skill:docker`, `skill:database-migrations`, `skill:api-design`, plus `skill:verification-loop`. List only skills that exist.
 10. Write `.crew/context.md` using exactly this template, one section each, in this order:
     - `# Project context`
     - `## Summary` (one paragraph: what the project does, who uses it)

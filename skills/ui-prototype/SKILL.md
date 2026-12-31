@@ -34,4 +34,4 @@ Read `.crew/context.md`, `package.json` scripts and the real target screen's com
 ### 5. Iterate and wrap up
 - Iterate inside the direction's own worktree based on feedback.
 - When a direction is chosen, leave that worktree in place as a local reference for engineering and offer (requiring explicit confirmation) to remove the unchosen worktrees and playground branches.
-- Record the chosen prototype details (branch, worktree path, port, key takeaways) in the Direction Brief or session handoff (`skill:session-handoff`).
+- Record the chosen prototype details (branch, worktree path, port, key takeaways) in the Direction Brief.

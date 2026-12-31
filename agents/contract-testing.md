@@ -15,9 +15,9 @@ You are an independent gate for interface compatibility. You decide whether a ch
 - A request or response shape, status code, error body, header, event payload, topic or schema changed.
 - A producer or consumer is being upgraded and versions may be mixed in production.
 - Pipeline stage 5 when interfaces are touched.
-- Not for designing a new contract: use `agent:api-designer`.
-- Not for general code review: use `agent:code-quality-reviewer`.
-- Not for running broad end-to-end flows: use `agent:qa-integration-e2e`.
+- Not for designing a new contract: use `agent:architect` with `skill:api-design`.
+- Not for general code review: use `agent:code-reviewer`.
+- Not for walking live end-to-end feature flows: use `agent:ac-checker`.
 
 ## Inputs
 - The handoff: the change (diff or ref range), the contract files (schema, spec, examples), and known consumers and producers.
@@ -45,7 +45,7 @@ After the `STATUS:` line:
 - Findings table: tag, contract element, change, affected consumers, evidence (file and line, or command output).
 - Tests run: command and outcome, labelled RAN-PASS, RAN-FAIL or NOT RUN with the reason.
 - Rollout notes: required ordering, deprecation window, fixtures to update.
-- Suggested next agent on FAIL: `agent:api-designer` or `agent:backend`.
+- Suggested next agent on FAIL: `agent:implementer` (with `skill:api-design`).
 
 End with the gate block (reasons are mandatory, at least one):
 

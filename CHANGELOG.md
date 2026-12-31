@@ -5,26 +5,28 @@ The format follows Keep a Changelog; versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-10-16
+
+### Changed
+- Streamlined the crew roster from 45 agents / 50 skills / 20 prompts to **20 agents / 32 skills / 15 prompts**, eliminating overlapping roles and focusing on full-stack web engineering and SecOps.
+- `implementer` is now the primary skill-driven builder, guided by the stack skills and repo guidelines passed in the HANDOFF (`lang-java`, `lang-typescript`, `database-migrations`, `api-design`, `docker`, `ux-writing`).
+- `planner` absorbed blast-radius and impact analysis (previously `analyser`) and explicitly assigns required skills per task.
+- `code-reviewer` is now the unified review gate: verifies changed files against repo guidelines (`AGENTS.md`, `CLAUDE.md`, `.crew/context.md`, `.crew/learnings.md`), flags simplification and dead-code opportunities, hunts silent failures, and runs `security-checklist` basics.
+- `ac-checker` is now the dedicated live feature-flow verification gate (walking the actual running feature end to end via UI/Playwright/API instead of passive unit-test re-runs).
+- `orchestrator` assembles the final factual summary directly (removing the separate `session-reporter` hop).
+- `prompts/refactor.md` and `prompts/sweep.md` route to `implementer` (and `code-reviewer` for the final gate); `prompts/review-learnings.md` routes to `orchestrator`.
+
+### Removed
+- Agents (25): `ai-ml`, `rag`, `analytics`, `search`, `deployer`, `qa-performance`, `clarity-panel`, `clarity-reader`, `clarity-code-evidence`, `analyser`, `backend`, `frontend`, `database`, `api-designer`, `notifications`, `localization`, `refactor-cleaner`, `qa-functional`, `qa-integration-e2e`, `test-automation`, `code-quality-reviewer`, `silent-failure-hunter`, `dependency-auditor`, `security-reviewer`, `session-reporter`.
+- Skills (18): `lang-python`, `continuous-agent-loop`, `agentic-engineering`, `agent-retro`, `scaffold-generator`, `runbook-generator`, `requirement-clarity`, `intent-spec`, `intent-review`, `session-handoff`, `pipeline-artifacts`, `deep-research`, `advisor-checkpoint`, `testing-strategy`, `test-performance`, `pr-code-review`, `multi-model-review`, `docs-style`.
+- Entry prompts (5): `advisor`, `clarity`, `handoff`, `legal-check`, `retro`.
+
 ### Added
 - Antigravity CLI target (`install.sh --target agy`, also part of `all`): custom agents, skills, entry prompts as `crew-<name>` skills and an always-on rule file `rules/crew.md`, under `~/.gemini/config/` or the project `.agents/`.
 - `crew run --engine agy`, an `agy` check in `crew doctor` and an `agy` line in `crew explain`.
 - Config keys `AGY_MODEL_FAST|STANDARD|DEEP` (agent files: `inherit`, `flash` or `pro`) and `AGY_RUN_MODEL_FAST|STANDARD|DEEP` (`crew run`: a name from `agy models`). Old config files work without them.
-- agy 1.6.4 was checked with a temporary `HOME`: `agy agents` lists all 45 agents, and `agy plugin validate` shows no errors for the rendered agents, skills and rule. Not checked: a live `crew run --engine agy` and its deny rules, because they need a login.
-- Testing intelligence: agent `mutation-hunter`, prompt `mutation` and skills `testing-strategy`, `mutation-testing` and `test-performance`.
-- `mutant.sh` in `mutation-testing`: runs mutants in a disposable git worktree with a timeout, restore and dirty checks, and verifies that the original repository did not change.
-- Mutation tiers (Normal, Targeted, Deep) in `testing-strategy`.
-- `mutant.sh run` reports `KILLED` only with a green baseline and a matching assertion, gives `ERROR` for failures it cannot attribute, and passes a minimal environment to the test command.
+- Testing intelligence: agent `mutation-hunter`, prompt `mutation` and skill `mutation-testing` (`mutant.sh` disposable worktree runner).
 - Behaviour coverage map, E2E curation, redundancy check and removal workflow in `test-audit`.
-- Prompt `legal-check`: 20-point legal, privacy, consumer and accessibility audit of a public site. It is read-only until the user approves the fixes.
-
-### Changed
-- CI runs on Linux only. The hosted macOS runner often did not start the job.
-- `tdd-guide`, `tdd-workflow` and the `tdd` prompt add a test only where existing tests do not protect the behaviour.
-- `tdd-workflow`, `test-audit`, `tdd-guide`, `code-quality-reviewer`, `qa-functional` and `test-automation` point to the new testing skills.
-- `e2e-testing` says which E2E tests are worth keeping, how to move or remove one safely and how to keep mocks true to the backend.
-- The approval guardrail covers changes to business rules. `code-quality-reviewer` reports a behaviour change that the user did not approve.
-- `testing-strategy` keeps one test of a production component that test configuration replaces. `test-audit` keeps every covered input when you merge tests.
-- `orchestrator` gives each parallel agent its own temporary folder and keeps the branch under test still while a gate runs.
 
 ## [0.2.0] - 2026-12-21
 

@@ -15,17 +15,17 @@ Confirm before dispatching implementation agents:
 - [ ] Acceptance criteria exist and are concrete and testable.
 - [ ] Dependencies and no-go areas (`.crew/context.md`) are identified and unblocked.
 - [ ] Design or contract specs (UI mockups, API schemas) are available where relevant.
-- [ ] For non-trivial or ticket-driven work: open ambiguities were resolved via `skill:grill-me` or `agent:clarity-panel`, and `00-intent.md` (`skill:intent-spec`) has no blocking `OPEN QUESTION:` left.
+- [ ] For non-trivial or ticket-driven work: open ambiguities were resolved via `skill:grill-me`, with no blocking open questions left.
 
-If not Ready, stop `STATUS: BLOCKED` or route to `agent:analyser` / `agent:planner` to close the gap. Do not build around silent guesses.
+If not Ready, stop `STATUS: BLOCKED` or route to `agent:planner` to close the gap. Do not build around silent guesses.
 
 ## Definition of Done (before merge, deploy or final report)
 Confirm before reporting `STATUS: PASS`:
 - [ ] Build, type-check and lint pass with quoted real command output (`skill:verification-loop`).
 - [ ] Relevant test suites pass, with failing-then-passing proof for new behaviour and bug fixes (`skill:tdd-workflow`).
 - [ ] Coverage meets the project floor in `.crew/context.md` (default guidance: >= 80% line / >= 70% branch on new or changed logic when coverage tooling exists).
-- [ ] Every acceptance criterion and `00-intent.md` outcome is verified with concrete evidence (`agent:qa-functional`, `agent:ac-checker`).
-- [ ] Zero `[critical]` or `[major]` findings remain open across required review gates (`agent:code-quality-reviewer`, `agent:security-reviewer`, `agent:database-reviewer`, `agent:contract-testing`).
+- [ ] Every acceptance criterion and feature flow is verified against the running result with concrete evidence (`agent:ac-checker`).
+- [ ] Zero `[critical]` or `[major]` findings remain open across required review gates (`agent:code-reviewer`, `agent:database-reviewer`, `agent:contract-testing`).
 - [ ] Code diff is minimal, dead code left by the change is removed and no secrets or personal data appear anywhere.
-- [ ] User-visible changes have updated docs and changelog entries (`agent:docs`, `skill:docs-style`).
+- [ ] User-visible changes have updated docs and changelog entries (`agent:docs`, `skill:ste`).
 - [ ] Any external write, push, PR or deploy has explicit user approval.

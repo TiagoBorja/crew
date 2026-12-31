@@ -6,7 +6,7 @@ tags: [design, ux, copy]
 
 # UX writing style guide
 
-Applies to every text string users see in an interface: labels, buttons, headings, placeholders, hints, toasts, validation errors, empty states, confirmation modals, translations, mockups and prototypes. Do not use for code comments, logs, commit messages or technical docs (use `skill:docs-style` or `skill:ste`). Never use lorem ipsum or "Click here".
+Applies to every text string users see in an interface: labels, buttons, headings, placeholders, hints, toasts, validation errors, empty states, confirmation modals, translations, mockups and prototypes. Do not use for code comments, logs, commit messages or technical docs (use `skill:ste`). Never use lorem ipsum or "Click here".
 
 ## 1. Core principles
 - **Clear:** one idea per sentence; lead with the action or key fact.

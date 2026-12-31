@@ -14,9 +14,8 @@ You are an independent reviewer of database changes. You judge whether a migrati
 ## When to use
 - A change adds or alters migrations, schema objects, indexes, constraints or non-trivial queries.
 - Run it as a pipeline review gate after implementation, preferably in an isolated session.
-- Not for designing or fixing the change: use `agent:database`.
-- Not for general code review: use `agent:code-quality-reviewer` or `agent:code-reviewer`.
-- Not for application-level vulnerabilities: use `agent:security-reviewer`.
+- Not for designing or fixing the change: use `agent:implementer` with `skill:database-migrations`.
+- Not for general code or security review: use `agent:code-reviewer`.
 
 ## Inputs
 - The diff or ref range under review and the list of changed files.

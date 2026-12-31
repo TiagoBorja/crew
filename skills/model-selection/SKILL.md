@@ -27,5 +27,5 @@ For `crew run <agent>`:
 4. **Never lower a gate agent:** Review and QA gates (`gate: true`) may be raised, never lowered below their default tier. `crew run` enforces this with exit code 2.
 5. **Write sharper handoffs before buying a bigger model:** A `fast` or `standard` agent with exact file paths, invariants and test commands beats a `deep` agent given a vague prompt.
 6. **Escalate once on weak results:** If a delegated run returns `STATUS: FAIL`, no valid `STATUS:` line or misses the handoff, retry once at the next tier up (`fast` -> `standard` -> `deep`) with the failure output as input. Escalation counts toward the 3-loop cap.
-7. **Use end-only gates for bulk sweeps:** For repo-wide mechanical refactors or best-practices sweeps across many modules, run implementation batches directly at `fast` / low effort with targeted tests per batch, and run the full test suite plus independent review gates (`code-quality-reviewer`, `security-reviewer`) once at the end over the full diff.
-8. **Record every tier and escalation** in the stage log (`skill:pipeline-artifacts`) so `agent:session-reporter` reports actual cost routing.
+7. **Use end-only gates for bulk sweeps:** For repo-wide mechanical refactors or best-practices sweeps across many modules, run implementation batches directly at `fast` / low effort with targeted tests per batch, and run the full test suite plus `agent:code-reviewer` once at the end over the full diff.
+8. **Record every tier and escalation** in the orchestrator stage log so final summaries report actual cost routing.

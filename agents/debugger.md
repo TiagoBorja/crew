@@ -17,7 +17,7 @@ You find out why something fails and prove it. You deliver a confirmed root caus
 - A flaky failure needs its cause established.
 - Not for making the fix: use `agent:implementer`, or `agent:tdd-guide` for the reproduction test.
 - Not for a plain build or type error with an obvious fix: use `agent:build-fixer`.
-- Not for hunting swallowed errors across a codebase: use `agent:silent-failure-hunter`.
+- Not for reviewing a diff for swallowed errors and guidelines: use `agent:code-reviewer`.
 
 ## Inputs
 - The handoff: the symptom, expected versus actual behaviour, how it was observed, and when it started if known.

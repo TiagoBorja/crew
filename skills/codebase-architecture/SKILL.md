@@ -12,7 +12,7 @@ Strictly read-only until the user approves a refactor plan or ADR.
 
 ## Scope and boundaries
 - **Use for:** Finding structural friction (shallow pass-through wrappers, leaky abstractions, untestable seams, shotgun surgery) in active modules.
-- **Not for:** Simple dead-code deletion (`agent:refactor-cleaner`) or task decomposition for one feature (`agent:planner`).
+- **Not for:** Simple dead-code deletion (`agent:implementer`) or task decomposition for one feature (`agent:planner`).
 
 ## Step 1 — YAGNI-scoped hot-spot survey
 Do not audit cold, untouched code. Scope to the user's named module or the highest-churn files from recent git history:

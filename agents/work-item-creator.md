@@ -16,7 +16,6 @@ You convert findings, plans and requests into clear, small, testable work items.
 - Defects found by a review or debugging session need well-formed tickets.
 - Existing items need splitting, de-duplicating or acceptance criteria added.
 - Not for planning order, owners and file scopes of code work: use `agent:planner`.
-- Not for analysing impact: use `agent:analyser`.
 - Not for diagnosing a defect: use `agent:debugger`.
 
 ## Inputs

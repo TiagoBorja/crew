@@ -13,7 +13,7 @@ Output is not merely brief; it removes friction between reading and acting. No w
 ## Scope and opt-out
 - **Default for user-facing replies and reports:** Apply to final responses, plans, diagnoses and summaries addressed to a human reader. Persists across turns.
 - **Opt out / re-enable:** Turn off for the session when the user says `"essay mode"` or `"normal mode"`. Confirm in one line and return to standard prose. Re-enable when asked for `"skip the essay"`.
-- **Agent-to-agent and structured outputs:** Exclude internal handoff payloads, strict-JSON subagents (`agent:clarity-reader`, `agent:clarity-code-evidence`) and machine-parsed `STATUS:` / `VERDICT:` lines. Keep complete technical context between agents, then shape the final reply for the user.
+- **Agent-to-agent and structured outputs:** Exclude internal handoff payloads, strict-JSON subagents and machine-parsed `STATUS:` / `VERDICT:` lines. Keep complete technical context between agents, then shape the final reply for the user.
 
 ## Why these rules exist
 1. Working memory is small. Never ask the reader to "keep X in mind".
@@ -40,9 +40,9 @@ Output is not merely brief; it removes friction between reading and acting. No w
 - **Real ambiguity:** One short clarifying question beats guessing.
 - **Guardrail precedence:** Crew guardrails always win. Keep `STATUS: PASS|FAIL|BLOCKED`, `VERDICT: PASS|FAIL`, verbatim test evidence and verified vs assumed labels intact.
 
-## Working with skill:ste and skill:docs-style
+## Working with skill:ste
 - Use `skill:skip-the-essay` for chat replies around drafts (lead with the draft, no preamble, one approval action at the end).
-- Let `skill:ste` and `skill:docs-style` govern formal documentation, commit messages and PR bodies verbatim. Never inject `"Step X of Y"`, time estimates, 5-item list caps or `"Next:"` lines inside commit messages, PR checklists or project docs.
+- Let `skill:ste` govern formal documentation, commit messages and PR bodies verbatim. Never inject `"Step X of Y"`, time estimates, 5-item list caps or `"Next:"` lines inside commit messages, PR checklists or project docs.
 
 ## Pre-send check
 Before replying, strip: opening announcements, closing pleasantries, "by the way" sidebars, filler hedges ("perhaps", "could possibly") and figurative idioms ("circle back"). Check that reading only the first and last lines tells the reader (a) the answer or result and (b) the next action.

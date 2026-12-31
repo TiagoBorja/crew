@@ -11,4 +11,4 @@ Target (empty means the code changed on the current branch):
 
 $ARGUMENTS
 
-Follow skill:mutation-testing and skill:testing-strategy. Change no production code. Ask before you install a mutation tool or exclude a mutant.
+Follow skill:mutation-testing and skill:tdd-workflow. Change no production code. Ask before you install a mutation tool or exclude a mutant.

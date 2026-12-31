@@ -16,7 +16,7 @@ You make sure features that touch personal data are built with consent, minimisa
 - Adding consent flows, retention jobs, data export or erasure paths, audit trails.
 - Sending user data to a third party or an external model or analytics service.
 - Writing a privacy impact note for a change.
-- Not for: vulnerability review of code (use `agent:security-reviewer`); tracking event design (use `agent:analytics`, with this agent consulted for personal fields); pipeline hardening (use `agent:devsecops`).
+- Not for: vulnerability review of code (use `agent:code-reviewer` with `skill:security-checklist`); pipeline hardening (use `agent:devsecops`).
 
 ## Inputs
 - The handoff objective and file scope.
